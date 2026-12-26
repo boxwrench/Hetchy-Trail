@@ -1,8 +1,9 @@
 extends Control
-## Owns the title, campaign, standalone Heading and end screens. Campaign
-## rules stay in the autoloads; this scene only starts, stops and presents runs.
+## Owns the title and starts the story. The old campaign and its standalone
+## Heading stay reachable from here until the story replaces them.
 
 const JOURNEY_SCENE := preload("res://scenes/journey/journey.tscn")
+const STORY_SCENE := preload("res://scenes/story/story.tscn")
 const HEADING_SCENE := preload("res://scenes/minigames/the_heading/the_heading.tscn")
 
 
@@ -51,14 +52,28 @@ func _button(box: VBoxContainer, label: String, action: Callable) -> void:
 
 
 func _show_title() -> void:
-	var box := _screen("HETCHY TRAIL", "Build the 167-mile Hetch Hetchy water system, 1914–1934.\nChoose a construction front, protect your crew and keep public backing through the final connection.")
-	_button(box, "Begin the campaign", _start_campaign)
-	_button(box, "The Heading · standalone shift", _start_arcade)
-	var note := Label.new()
-	note.text = "A historical teaching game · choices reveal what happened after each decision."
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(note)
+	_clear()
+	var title := TitleScreen.new()
+	add_child(title)
+	title.open(null)
+	title.done.connect(_on_title)
+
+
+func _on_title(answer: int) -> void:
+	match answer:
+		TitleScreen.STORY:
+			_start_story()
+		TitleScreen.OLD_CAMPAIGN:
+			_start_campaign()
+		TitleScreen.OLD_HEADING:
+			_start_arcade()
+
+
+func _start_story() -> void:
+	_clear()
+	var story := STORY_SCENE.instantiate()
+	add_child(story)
+	story.closed.connect(_show_title)
 
 
 func _start_campaign() -> void:

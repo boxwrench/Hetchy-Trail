@@ -75,6 +75,15 @@ jobs:
       - name: Main flow
         run: godot --headless res://tools/main_flow_test.tscn
 
+      - name: Story rules
+        run: godot --headless res://tools/story_check.tscn
+
+      - name: Story walk
+        run: godot --headless res://tools/story_walk.tscn
+
+      - name: Poster kit
+        run: godot --headless res://tools/poster_check.tscn
+
       # The content pipeline must be idempotent: rebuilding the .tres files from
       # the Markdown that generated them has to produce byte-identical output.
       # If this fails, the historian's edits are not round-tripping cleanly.
@@ -82,9 +91,10 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless res://tools/import_cards.tscn
-          if ! git diff --quiet -- data/events; then
-            echo "::error::import_cards is not idempotent -- rebuilding changed data/events"
-            git --no-pager diff --stat -- data/events
+          godot --headless res://tools/import_jobs.tscn
+          if ! git diff --quiet -- data/events data/jobs; then
+            echo "::error::an importer is not idempotent -- rebuilding changed data/events or data/jobs"
+            git --no-pager diff --stat -- data/events data/jobs
             exit 1
           fi
           echo "content pipeline is idempotent"

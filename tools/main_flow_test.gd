@@ -9,9 +9,15 @@ func _ready() -> void:
 	var main = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().process_frame
-	_check(_contains_button(main, "Begin the campaign"), "title has campaign entry")
-	_check(_contains_button(main, "The Heading · standalone shift"), "title has arcade entry")
-	_check(_on_screen(main.get_child(0).get_child(0)), "title panel fits viewport")
+	_check(main.get_child(0).has_button("BEGIN THE STORY"), "title has story entry")
+	_check(main.get_child(0).has_button("Old campaign"), "title has campaign entry")
+	_check(main.get_child(0).has_button("Old Heading practice"), "title has arcade entry")
+	main._start_story()
+	await get_tree().process_frame
+	_check(main.get_child(0) is Story, "story opens")
+	main.get_child(0).closed.emit()
+	await get_tree().process_frame
+	_check(main.get_child(0) is TitleScreen, "leaving the story returns to the title")
 	main._start_campaign()
 	await get_tree().process_frame
 	var journey = main.get_child(0)
