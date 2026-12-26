@@ -65,6 +65,7 @@ func _process(dt: float) -> void:
 		_closing += dt
 		if _closing >= CLOSING:
 			finish_with(rules.result(cfg.minigame_id))
+			return                          # the page may be gone by now
 	var left := minf(dt, 0.25)          # small steps, however slow the machine
 	while left > 0.0 and not rules.over:
 		rules.step(minf(left, 0.05), driver.think() if driver != null else _keys())
@@ -98,10 +99,10 @@ func _either(a: Key, b: Key) -> float:
 # ------------------------------------------------------------------ news from the rules
 
 ## Said by the man himself, or by another who is still in the heading.
-func _on_called(who: int, text: String) -> void:
+func _on_called(who: int, text: String, urgent: bool) -> void:
 	for k in 3:
 		if rules.has((who + k) % 3):
-			say((who + k) % 3, text)
+			say((who + k) % 3, text, 3.0, urgent)
 			return
 
 
@@ -211,8 +212,14 @@ func _prompt() -> String:
 		return "TO THE FACE  >>>"
 	if rules.jam > 0.0:
 		return "BIT SEIZED..."
+	var hole := rules.aimed_hole()
+	var full := rules.holes.size() >= HeadingRun.MOST_HOLES
 	if rules.holes.size() >= 3 and rules.blast_ready():
-		return "F  LIGHT THE FUSE,  OR DRILL ANOTHER HOLE"
+		return "F  LIGHT THE FUSE" if full else "F  LIGHT THE FUSE,  OR DRILL ANOTHER HOLE"
+	if full and hole.is_empty():
+		return "NO MORE HOLES.  W S  AIM AT ONE TO DEEPEN IT"
+	if not hole.is_empty() and hole.depth >= 1.0:
+		return "THAT ONE'S DEEP ENOUGH.  W S  AIM ELSEWHERE"
 	return "W S  AIM     HOLD SPACE  DRILL"
 
 

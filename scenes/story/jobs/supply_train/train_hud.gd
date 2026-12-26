@@ -45,6 +45,17 @@ func paint() -> void:
 	for x: float in [526, 774, 1022]:
 		art.line(Vector2(x, 11), Vector2(x, 81), INK, 1.5)
 	_line_ahead()
+	_what_now()
+
+
+## Stays up for as long as the train is in two pieces.
+func _what_now() -> void:
+	if rules.whole() or rules.over:
+		return
+	var s := "HOLD LEFT TO BACK UP TO THE CARS" if rules.tied >= 1.0 else "WAIT.  THE CARS ARE BEING TIED DOWN"
+	art.rect(390, 574, 500, 46, INK)
+	art.rect(393, 577, 494, 40, RED)
+	art.text(Vector2(390, 608), s, 30, PAPER, 500, true)
 
 
 func _steam() -> void:

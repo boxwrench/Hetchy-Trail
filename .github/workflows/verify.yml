@@ -79,7 +79,10 @@ jobs:
         run: godot --headless res://tools/story_check.tscn
 
       - name: Story walk
-        run: godot --headless res://tools/story_walk.tscn
+        run: |
+          set -o pipefail
+          godot --headless res://tools/story_walk.tscn 2>&1 | tee walk.log
+          ! grep -q "SCRIPT ERROR" walk.log
 
       - name: Job 1, The Supply Train
         run: godot --headless res://tools/train_check.tscn

@@ -230,8 +230,9 @@ func _tank() -> void:
 		art.line(tip, tip + Vector2(0, 24 + sin(art.t * 30) * 2), ICE, 8.0)
 	# the marks to line up: a bar on the ground, an arrow under the engine
 	var bar := _at(TrainLine.TANK, 16)
-	art.rect(bar.x - 60, bar.y, 120, 12, RED)
-	art.rect(bar.x - 60, bar.y, 120 * rules.tank_fill, 12, Poster.WATER)
+	var reach := TrainRun.TANK_REACH
+	art.rect(bar.x + reach.x, bar.y, reach.y - reach.x, 12, RED)
+	art.rect(bar.x + reach.x, bar.y, (reach.y - reach.x) * rules.tank_fill, 12, Poster.WATER)
 	if rules.tank_fill < 1.0 and absf(rules.x[0] - TrainLine.TANK) < 420.0:
 		var me := _at(rules.x[0], 14)
 		art.poly([me + Vector2(-9, 26), me + Vector2(9, 26), me + Vector2(0, 10)], PAPER)

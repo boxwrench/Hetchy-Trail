@@ -22,12 +22,12 @@ are retuned.
 
 ## Tasks
 
-- [ ] **0. Shared:** `job_screen.gd` (help factors, callouts, stage), `job_sounds.gd`.
-- [ ] **1. The Supply Train:** `jobs/supply_train/{train_line,train_run,supply_train}.gd`,
+- [x] **0. Shared:** `job_screen.gd` (help factors, callouts, stage), `job_sounds.gd`.
+- [x] **1. The Supply Train:** `jobs/supply_train/{train_line,train_run,supply_train}.gd`,
   `tools/{train_driver,train_check}.gd`. Stores set sand, shift sets daylight,
   pace sets how fast the crew fires, ties down and clears rock.
-- [ ] **2. The Heading:** `jobs/heading/{heading_run,heading}.gd`,
+- [x] **2. The Heading:** `jobs/heading/{heading_run,heading}.gd`,
   `tools/{heading_driver,heading_check}.gd`. Stores set timber, shift sets the
   whistle, pace sets how fast the crew works. `bonus_seconds`, `extra_timber`.
-- [ ] **3. Together:** `Story.PLAYABLE`, the walk plays and hands over real jobs,
+- [x] **3. Together:** `Story.PLAYABLE`, the walk plays and hands over real jobs,
   CI, docs, review, a clip of each for the owner.

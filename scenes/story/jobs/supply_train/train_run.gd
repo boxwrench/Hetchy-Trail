@@ -4,7 +4,7 @@ extends RefCounted
 ## what the player is holding and moves the train. Every car is its own body on
 ## a slack coupling, so the train bunches, stretches, bangs and can part.
 
-signal said(who: int, text: String, seconds: float)
+signal said(who: int, text: String, seconds: float, urgent: bool)
 signal noise(key: StringName, strength: float)
 signal spilled(car: int, sacks: int)
 signal slide_hit
@@ -13,6 +13,7 @@ const CARS := 5
 const SACKS := 9                      # on each car
 const DAY := 150.0                    # seconds of light at usual help
 const MPH := 18.0                     # px per second for each mile an hour
+const TANK_REACH := Vector2(-60, 100)  # where the engine may stand to take water
 const NOSE := 106.0                   # engine's middle to its front
 const SLACK := 5.0                    # play in a coupling
 
@@ -35,7 +36,7 @@ const STRONG_LIGHT := 20.0            # seconds of day to spare
 const DUTCH := 0
 const MATEO := 1
 const FINN := 2
-const REPEATS: Array[StringName] = [&"spill", &"slip", &"low", &"stall"]
+const REPEATS: Array[StringName] = [&"spill", &"sway", &"slip", &"no_sand", &"low", &"stall", &"back", &"cow", &"tank_short", &"rock_short"]
 
 var line := TrainLine.new()
 var rng := RandomNumberGenerator.new()
@@ -76,6 +77,7 @@ var arrived := false
 var _told := {}
 var _steady: Array[float] = []        # when each car can next lose a sack
 var _whistling := false
+var _sand_out := false                # ran dry; wait for a little more
 var _puffed := 0.0
 var _settled := 0.0
 
@@ -132,7 +134,7 @@ func warned_of(key: StringName) -> bool:
 
 
 func taking_water() -> bool:
-	return tank_fill < 1.0 and absf(x[0] - TrainLine.TANK) < 60.0 and absf(v[0]) < 6.0
+	return tank_fill < 1.0 and x[0] > TrainLine.TANK + TANK_REACH.x and x[0] < TrainLine.TANK + TANK_REACH.y and absf(v[0]) < 6.0
 
 
 func result() -> MinigameResult:
@@ -157,10 +159,11 @@ func step(dt: float, held: Dictionary) -> void:
 	_whistling = held.whistle
 	throttle = move_toward(throttle, float(held.steam), dt * (0.9 if held.steam else 2.6))
 	brake = move_toward(brake, float(held.brake), dt * (1.7 if held.brake else 3.0))
-	sanding = held.sand and sand > 0.0
+	_sand_out = sand <= 0.0 or (_sand_out and sand < 0.1)
+	sanding = held.sand and not _sand_out
 	if sanding:
 		sand = maxf(0.0, sand - dt * sand_use)
-	elif not held.sand:
+	else:
 		sand = minf(1.0, sand + dt * SAND_BACK * hands)
 	var push := _push(held)
 	_fire(dt)
@@ -181,14 +184,20 @@ func step(dt: float, held: Dictionary) -> void:
 func _push(held: Dictionary) -> float:
 	var push := PULL * throttle * (0.42 + 0.58 * steam) * (1.0 - pow(clampf(absf(v[0]) / TOP_SPEED, 0, 1), 1.6))
 	if not whole() and tied >= 1.0:   # reversing lever over, to go and fetch them
-		push = -520.0 if held.brake and v[0] > -95.0 else 0.0
+		# the nearer the cars, the slower she is let back, so a held key is safe
+		var fastest := clampf(22.0 + gap(linked.find(false)) * 0.35, 22.0, 95.0)
+		push = -520.0 * clampf(1.0 + v[0] / fastest, 0.0, 1.0) if held.brake else 0.0
 		if held.steam and v[0] < 0.0:
 			push = 500.0
-		brake = 0.0 if held.brake or held.steam else 0.8
+		var drag := clampf((-v[0] - fastest * 0.6) / (fastest * 0.6), 0.0, 1.0)
+		brake = drag if held.brake or held.steam else 0.8
 	var grip := ICY_GRIP if line.icy(x[0]) and not sanding else GRIP
 	slipping = push > grip * (0.7 if slipping else 1.0)
 	if slipping:
-		_tell(&"slip", DUTCH, "She's slipping! Sand, or ease off!")
+		if _sand_out:
+			_tell(&"no_sand", DUTCH, "Sand's run out! Ease off till she grips!")
+		else:
+			_tell(&"slip", DUTCH, "She's slipping! Sand, or ease off!")
 		push *= 0.42
 	return push
 
@@ -285,7 +294,7 @@ func _bang(i: int, speed: float, stretching: bool) -> void:
 			times_parted += 1
 			tied = 0.0
 			noise.emit(&"crash", 0.5)
-			_say(MATEO, "Coupling's parted! I'll tie down the cars!", 3.5)
+			_say(MATEO, "Coupling's parted! I'll tie down the cars!", 3.5, true)
 			return
 		if before < 0.5 and wear[i] >= 0.5:
 			_say(MATEO, "Coupling's cracked! No more bangs, or she'll part!", 3.2)
@@ -295,7 +304,7 @@ func _bang(i: int, speed: float, stretching: bool) -> void:
 	v[i + 1] = both
 
 
-func _spill(car: int, n: int) -> void:
+func _spill(car: int, n: int, swaying := false) -> void:
 	n = mini(n, sacks[car])
 	if n <= 0 or time < _steady[car]:
 		return
@@ -303,7 +312,10 @@ func _spill(car: int, n: int) -> void:
 	sacks[car] -= n
 	spilled.emit(car, n)
 	noise.emit(&"thud", n)
-	_tell(&"spill", MATEO, "There goes the cement! Take up slack gentle!")
+	if swaying:
+		_tell(&"sway", MATEO, "She's swaying! Slow down, we're losing sacks!")
+	else:
+		_tell(&"spill", MATEO, "There goes the cement! Take up slack gentle!")
 
 
 # ------------------------------------------------------------------ along the way
@@ -326,7 +338,7 @@ func _trestle(dt: float) -> void:
 	sway = clampf(sway + dt * too_fast / 45.0, 0.0, 1.5) if too_fast > 0.0 else move_toward(sway, 0.0, dt)
 	if sway > 0.75:
 		sway = 0.35
-		_spill(rng.randi_range(1, CARS), 1)
+		_spill(rng.randi_range(1, CARS), 1, true)
 
 
 func _water(dt: float) -> void:
@@ -342,7 +354,9 @@ func _water(dt: float) -> void:
 			sand = 1.0
 			_say(DUTCH, "Full of water, and sand topped up. Go!", 2.5)
 			noise.emit(&"clank", 30.0)
-	elif x[0] > TrainLine.TANK + 160.0 and not thirsty:
+	elif x[0] > TrainLine.TANK - 420 and x[0] < TrainLine.TANK and absf(v[0]) < 5.0:
+		_tell(&"tank_short", DUTCH, "Not there yet! Bring her up to the red mark.")
+	elif x[0] > TrainLine.TANK + TANK_REACH.y and not thirsty:
 		thirsty = true
 		_say(DUTCH, "We ran past the water! She'll steam slow now.", 3.5)
 
@@ -369,6 +383,8 @@ func _slide(dt: float) -> void:
 	var nose := x[0] + NOSE
 	if nose > TrainLine.ROCK - 850:
 		_tell(&"rock", FINN, "Rocks on the line! Stop short and we'll clear 'em!")
+	if nose > TrainLine.ROCK - 700 and nose < TrainLine.ROCK - 210 and absf(v[0]) < 5.0:
+		_tell(&"rock_short", FINN, "Bring her closer! We can't reach the rocks from here!")
 	if nose > TrainLine.ROCK - 210 and absf(v[0]) < 5.0:
 		rock = maxf(0.0, rock - dt * hands / (3.0 if here[FINN] else 5.0))
 		if rock <= 0.0:
@@ -379,7 +395,7 @@ func _slide(dt: float) -> void:
 			if not hit_slide and here[FINN]:
 				hit_slide = true
 				here[FINN] = false
-				_say(MATEO, "We hit the slide! Finn's hurt!", 4.0)
+				_say(MATEO, "We hit the slide! Finn's hurt!", 4.0, true)
 			noise.emit(&"crash", 1.0)
 			slide_hit.emit()
 			rock = minf(rock, 0.6)    # the engine knocks some of it clear
@@ -419,7 +435,7 @@ func _tell(key: StringName, who: int, text: String) -> void:
 
 
 ## A man who is not here cannot speak, so the next one does.
-func _say(who: int, text: String, seconds: float) -> void:
+func _say(who: int, text: String, seconds: float, urgent := false) -> void:
 	while not here[who]:
 		who = (who + 1) % 3
-	said.emit(who, text, seconds)
+	said.emit(who, text, seconds, urgent)

@@ -6,7 +6,7 @@ extends RefCounted
 ## Two men carry the risk. Dutch tends the shots, so he is last out and may
 ## stumble. Mateo sounds the roof, so he stands under the worst of it.
 
-signal called(who: int, text: String)              ## a crewman speaks
+signal called(who: int, text: String, urgent: bool)   ## a crewman speaks
 signal marked(x: float, text: String, tone: StringName)   ## words over a spot
 signal happened(kind: StringName, x: float)        ## for sound and flying rock
 
@@ -119,6 +119,14 @@ func at_face() -> bool:
 	return px > face_x - FACE_REACH
 
 
+## The hole the drill would go on with, or an empty dictionary.
+func aimed_hole() -> Dictionary:
+	for h in holes:
+		if absf(h.y - aim) < 15.0:
+			return h
+	return {}
+
+
 func blast_ready() -> bool:
 	return holes.any(func(h): return h.depth > 0.3)
 
@@ -154,7 +162,7 @@ func step(dt: float, inp: Dictionary) -> void:
 	var before := clock
 	clock -= dt
 	if before > 30.0 and clock <= 30.0:
-		called.emit(FINN, "Thirty seconds to the whistle!")
+		called.emit(FINN, "Thirty seconds to the whistle!", false)
 	drilling = false
 	working = false
 	pmove = 0.0
@@ -187,7 +195,7 @@ func _player(dt: float, inp: Dictionary) -> void:
 			helping = 0.0
 			down.state = &"ok"
 			down.trip = -1.0
-			called.emit(down.who, "I'm up! Go, go!")
+			called.emit(down.who, "I'm up! Go, go!", false)
 		return
 	helping = 0.0
 	var b := bays[reach_bay()]
@@ -198,6 +206,9 @@ func _player(dt: float, inp: Dictionary) -> void:
 	b = bays[bay_at(px)]
 	if inp.shout and shout <= 0.0 and fuse < 0.0:
 		shout = 3.2
+		for bay in bays:
+			if timbers == 0 and not bay.timber and bay.crack > 0.5:
+				bay.shunned = true
 		marked.emit(px, "GET BACK!", &"warn")
 		happened.emit(&"yell", px)
 	if inp.work and fuse < 0.0:
@@ -232,23 +243,20 @@ func _set_timber(dt: float, b: Dictionary) -> void:
 	happened.emit(&"set", px)
 	marked.emit(px, "SET'S IN", &"plain")
 	if timbers == 0:
-		called.emit(MATEO, "That's the last of the timber!")
+		called.emit(MATEO, "That's the last of the timber!", false)
 
 
 func _drill(dt: float) -> void:
 	if jam > 0.0:
 		return
 	pdir = 1.0
-	var hole := {}
-	for h in holes:
-		if absf(h.y - aim) < 15.0:
-			hole = h
+	var hole := aimed_hole()
 	if hole.is_empty():
 		if holes.size() >= MOST_HOLES:
 			return
 		hole = {"y": aim, "depth": 0.0, "bad": on_seam(aim)}
 		if hole.bad:
-			called.emit(DUTCH, "That's a bad seam! The roof won't like it.")
+			called.emit(DUTCH, "That's a bad seam! The roof won't like it.", false)
 		holes.append(hole)
 	if hole.depth >= 1.0:
 		return
@@ -262,7 +270,7 @@ func _drill(dt: float) -> void:
 		heat = 0.55
 		jam = 1.6
 		happened.emit(&"clink", face_x)
-		called.emit(DUTCH, "Bit's seized! Let it cool.")
+		called.emit(DUTCH, "Bit's seized! Let it cool.", false)
 
 
 func _light_fuse() -> void:
@@ -314,7 +322,7 @@ func _explode() -> void:
 	_new_seams()
 	marked.emit(old - 100, "+%d FT" % roundi(ft), &"good")
 	if had < GOOD_FEET and feet() >= GOOD_FEET and not over:
-		called.emit(FINN, "That's good footage! Now keep the roof up!")
+		called.emit(FINN, "That's good footage! Now keep the roof up!", false)
 
 
 func _new_seams() -> void:
@@ -342,11 +350,24 @@ func _crew(dt: float) -> void:
 		if fuse > 0.0 and c.trip > 0.0 and c.x <= c.trip:
 			c.state = &"down"
 			c.mv = 0.0
-			called.emit(FINN if has(FINN) else MATEO, "Dutch is down! Haul him up!")
+			if has(FINN) or has(MATEO):
+				called.emit(FINN if has(FINN) else MATEO, "Dutch is down! Haul him up!", true)
+			else:
+				called.emit(DUTCH, "I'm down! Give me a hand up!", true)
 			happened.emit(&"yell", c.x)
 
 
+## Mateo keeps out from under a roof he has been called back from.
 func _goal(who: int, spot: int) -> float:
+	var goal := _wanted(who, spot)
+	if who == MATEO:
+		for i in range(bay_at(goal), -1, -1):
+			if bays[i].get("shunned", false):
+				goal = minf(goal, i * BAY - 20.0)
+	return goal
+
+
+func _wanted(who: int, spot: int) -> float:
 	if fuse > 0.0:
 		return face_x - SAFE - 50.0 - spot * 36.0
 	if shout > 0.0:
@@ -378,7 +399,7 @@ func _roof(dt: float) -> void:
 		b.crack += b.rate * dt
 		if before < 0.7 and b.crack >= 0.7:
 			happened.emit(&"groan", (i + 0.5) * BAY)
-			called.emit(MATEO, "Roof's working! Get a set under it!" if timbers > 0 else "Roof's working, and no timber! Shout us back!")
+			called.emit(MATEO, "Roof's working! Get a set under it!" if timbers > 0 else "Roof's working, and no timber! Shout us back!", false)
 		if b.crack >= 1.0:
 			_fall(i)
 
@@ -387,6 +408,7 @@ func _fall(i: int) -> void:
 	bays[i].crack = 0.12
 	bays[i].rate = 0.004
 	bays[i].rubble = 4.0
+	bays[i].shunned = false
 	happened.emit(&"fall", (i + 0.5) * BAY)
 	var mateo := man(MATEO)
 	if not mateo.is_empty() and bay_at(mateo.x) == i:
@@ -395,14 +417,21 @@ func _fall(i: int) -> void:
 		_hurt_me()
 
 
+## Only one man is ever hurt in a shift. After that it is a near thing.
 func _hurt_crew(c: Dictionary, mishap: StringName) -> void:
+	if not mishaps.is_empty():
+		c.x = maxf(c.x - 100.0, 0.0)
+		c.state = &"ok"
+		c.trip = -1.0
+		called.emit(c.who, "That was too close! Watch us, will you?", false)
+		return
 	c.state = &"out"
 	mishaps.append(mishap)
 	happened.emit(&"yell", c.x)
 	if mishap == &"caught_by_blast":
-		called.emit(MATEO, "Dutch was too close! Get him out to the doctor!")
+		called.emit(MATEO, "Dutch was too close! Get him out to the doctor!", true)
 	else:
-		called.emit(DUTCH, "The roof caught Mateo! Get him out to the doctor!")
+		called.emit(DUTCH, "The roof caught Mateo! Get him out to the doctor!", true)
 
 
 func _hurt_me() -> void:

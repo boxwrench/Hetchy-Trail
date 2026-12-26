@@ -16,7 +16,7 @@ const HELP: Array[float] = [0.85, 1.0, 1.15]
 
 var cfg: MinigameConfig
 var sounds := JobSounds.new()
-var talk := {"who": 0, "text": "", "left": 0.0}
+var talk := {"who": 0, "text": "", "left": 0.0, "urgent": false}
 var _over := false
 
 
@@ -48,11 +48,14 @@ static func is_here(p_cfg: MinigameConfig, who: int) -> bool:
 	return p_cfg.params.get("out", &"") != CREW[who]
 
 
-## One man speaks at a time. If he is laid up, the next man says it.
-func say(who: int, text: String, seconds := 3.0) -> void:
+## One man speaks at a time. If he is laid up, the next man says it. An urgent
+## line is heard out: only another urgent one can cut in.
+func say(who: int, text: String, seconds := 3.0, urgent := false) -> void:
+	if talk.urgent and talk.left > 0.0 and not urgent:
+		return
 	while not is_here(cfg, who):
 		who = (who + 1) % 3
-	talk = {"who": who, "text": text, "left": seconds}
+	talk = {"who": who, "text": text, "left": seconds, "urgent": urgent}
 
 
 ## The current line, centred, its top edge at y.

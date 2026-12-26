@@ -167,10 +167,7 @@ func _real_jobs(main: Node) -> void:
 		await _open_job(story, i)
 		var job := story.page as JobScreen
 		_check(job != null and job.get_script() == Story.PLAYABLE[id], "%s opens from its orders" % id)
-		var key := KEY_RIGHT
-		_hold(key, true)
-		await get_tree().create_timer(3.0).timeout
-		_hold(key, false)
+		await _work_keys(id, job)
 		await _snap(id)
 		await _press(KEY_ESCAPE)
 		_check(story.leaving != null and story.leaving.in_job, "%s can be stopped" % id)
@@ -185,9 +182,53 @@ func _real_jobs(main: Node) -> void:
 		await _settle()
 		await _press(KEY_C)
 		_check(story.page is CrewHandlesIt, "%s can be handed over" % id)
+		await _open_job(story, i)            # and once to its own end
+		_run_out_the_clock(story.page)
+		await get_tree().create_timer(4.0).timeout
+		_check(story.page is JobResult, "%s ends in a result" % id)
 	story.closed.emit()
 	await get_tree().process_frame
 	finished.append("real jobs")
+
+
+## Holds each key in turn and looks for what it should do.
+func _work_keys(id: StringName, job: JobScreen) -> void:
+	var r: Variant = job.rules
+	var keys: Array[Array] = []
+	match id:
+		&"supply_train":
+			keys = [
+				[KEY_UP, 0.2, func(): return r._whistling],
+				[KEY_SPACE, 0.3, func(): return r.sanding],
+				[KEY_RIGHT, 3.0, func(): return r.throttle > 0.9 and r.v[0] > 20.0],
+				[KEY_LEFT, 1.0, func(): return r.brake > 0.5]]
+		&"the_heading":
+			r.bays[9].timber = false
+			keys = [
+				[KEY_A, 0.3, func(): return r.px < 780.0],
+				[KEY_D, 1.2, func(): return r.at_face()],
+				[KEY_E, 0.4, func(): return r.setting > 0.0],
+				[KEY_Q, 0.2, func(): return r.shout > 0.0],
+				[KEY_1, 0.2, func(): return r.powder == 0],
+				[KEY_3, 0.2, func(): return r.powder == 2],
+				[KEY_W, 0.3, func(): return r.aim < 400.0],
+				[KEY_S, 0.9, func(): return r.aim > 410.0],
+				[KEY_SPACE, 1.5, func(): return r.drilling and r.blast_ready()],
+				[KEY_F, 0.2, func(): return r.fuse > 0.0]]
+	_check(not keys.is_empty(), "%s has its keys listed here" % id)
+	for k in keys:
+		_hold(k[0], true)
+		await get_tree().create_timer(k[1]).timeout
+		_check(k[2].call(), "%s: %s does its work" % [id, OS.get_keycode_string(k[0])])
+		_hold(k[0], false)
+		await get_tree().process_frame
+
+
+func _run_out_the_clock(job: JobScreen) -> void:
+	if job is SupplyTrain:
+		job.rules.time = job.rules.day - 0.1
+	elif job is HeadingJob:
+		job.rules.clock = 0.1
 
 
 func _hold(key: int, down: bool) -> void:

@@ -34,9 +34,8 @@ static func hold(run: TrainRun, kind: StringName) -> Dictionary:
 	var nose := x + TrainRun.NOSE
 	if run.cow < 0.8 and nose > TrainLine.COW - 700:
 		hands.whistle = fposmod(run.time, 2.0) < 1.0
-	if not run.whole():               # let her roll back, and touch gently
-		var room := run.gap(run.linked.find(false))
-		hands.brake = run.tied < 1.0 or v > -minf(80.0, 14.0 + room * 0.4)
+	if not run.whole():               # as the prompt says
+		hands.brake = true
 		return hands
 
 	var want: float = {&"timid": 75.0, &"reckless": 999.0}.get(kind, 190.0)

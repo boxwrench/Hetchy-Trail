@@ -35,6 +35,10 @@ func _ready() -> void:
 	_check(_run(usual.merged({"bonus_seconds": 15}), 1).day == _run(usual, 1).day + 15, "the good road gives more daylight")
 	_check(_run(least, 1).sand_use > _run(most, 1).sand_use, "stores set how long the sand lasts")
 
+	_check(_run(least, 1).day < _run(usual, 1).day and _run(usual, 1).day < _run({"shift": 2}, 1).day, "public support sets the length of the day")
+	_check(_tie_down({"pace": 0}) > _tie_down({"pace": 2}), "a fresh crew works faster")
+	_backing_up()
+
 	var idle := _run(usual, 1)
 	while not idle.over:
 		idle.step(STEP, {"steam": false, "brake": false, "sand": false, "whistle": false})
@@ -93,6 +97,35 @@ func _drive(kind: StringName, params: Dictionary) -> Dictionary:
 	return sum
 
 
+func _tie_down(params: Dictionary) -> float:
+	var run := _run(params, 1)
+	run.linked[2] = false
+	while run.tied < 1.0:
+		run.step(STEP, {"steam": false, "brake": true, "sand": false, "whistle": false})
+	return run.time
+
+
+## Wherever she parts, and however far she runs on, just holding LEFT brings her
+## back to the cars for the loss of one sack at most.
+func _backing_up() -> void:
+	var sound := true
+	for where: float in [1500, 2700, 3900, 4800, 5700, 7000, 8300, 9600, 10300]:
+		for cut in TrainRun.CARS:
+			var run := _run({}, 1)
+			var forward := where - run.x[0]
+			for i in run.x.size():
+				run.x[i] += forward + (250.0 if i <= cut else 0.0)
+			run.linked[cut] = false
+			run.rock = 0.0
+			run.cow = 1.0
+			while not run.whole() and run.time < 60.0:
+				run.step(STEP, {"steam": false, "brake": true, "sand": false, "whistle": false})
+			if not run.whole() or run.aboard() < TrainRun.CARS * TrainRun.SACKS - 1:
+				sound = false
+				print("  parted behind %d at %d: coupled %s, sacks %d, gap %.0f, %.0f s" % [cut, where, run.whole(), run.aboard(), run.gap(cut), run.time])
+	_check(sound, "holding LEFT couples up again anywhere, for a sack at most")
+
+
 ## The real screen, long enough to draw every part of the hill.
 func _screen() -> void:
 	var story := StoryRun.new()
@@ -109,5 +142,8 @@ func _screen() -> void:
 		job._process(0.2)              # hurried along; the engine still draws it
 		await get_tree().process_frame
 		frames += 1
+	for i in 10:                          # long enough for a second report to show
+		job._process(0.2)
+		await get_tree().process_frame
 	_check(results.size() == 1 and results[0].is_valid(), "the screen plays to its end and reports once")
 	_check(job.drawn > 20, "the screen was drawn")

@@ -32,6 +32,8 @@ func _ready() -> void:
 	_check(worst.fair + worst.strong >= SEEDS / 2, "the least help and the short shift still allow a fair result")
 	_many(&"careful", MOST, "most")
 	_someone_out()
+	_one_man_at_most()
+	_called_back()
 	await _screen()
 	for f in failures:
 		print("HEADING FAIL: ", f)
@@ -61,15 +63,29 @@ func _config(params: Dictionary, p_seed: int) -> MinigameConfig:
 	return cfg
 
 
+## The same habits on every seed, spread over the processor's cores.
+func _play(kind: StringName, params: Dictionary, count: int, hp := 2) -> Array[Dictionary]:
+	var shifts: Array[Dictionary] = []
+	for i in count:
+		var run := HeadingRun.new(_config(params, i + 1))
+		run.hp = hp
+		shifts.append({"run": run, "timbers": run.timbers, "seconds": 0.0})
+	var job := WorkerThreadPool.add_group_task(func(i: int):
+		shifts[i].seconds = HeadingDriver.new(shifts[i].run, kind).play_out(), count)
+	WorkerThreadPool.wait_for_group_task_completion(job)
+	return shifts
+
+
 func _many(kind: StringName, params: Dictionary, label := "usual") -> Dictionary:
 	var sum := {"poor": 0, "fair": 0, "strong": 0, "points": 0, "mishaps": 0, "seconds": 0.0}
 	var ft := 0.0
 	var knocked := 0
 	var used := 0
+	var shifts := _play(kind, params, SEEDS)
 	for i in SEEDS:
-		var run := HeadingRun.new(_config(params, i + 1))
-		var had := run.timbers
-		var secs := HeadingDriver.new(run, kind).play_out()
+		var run: HeadingRun = shifts[i].run
+		var had: int = shifts[i].timbers
+		var secs: float = shifts[i].seconds
 		var r := run.result(&"the_heading")
 		sum[String(r.tier)] += 1
 		sum.points += MinigameResult.TIERS.find(r.tier)
@@ -97,6 +113,29 @@ func _someone_out() -> void:
 			HeadingDriver.new(run, &"reckless").play_out()
 			clean = clean and not run.mishaps.has(pair[1])
 		_check(clean, "%s cannot be hurt while he is laid up" % pair[0])
+
+
+## Reckless hands on many seeds: one man hurt at the very most.
+func _one_man_at_most() -> void:
+	var most := 0
+	# 99: you are never carried out, so there is time for it to go wrong twice
+	for shift in _play(&"reckless", MOST, SEEDS * 2, 99):
+		most = maxi(most, shift.run.mishaps.size())
+	_check(most == 1, "a bad shift hurts one man, not %d" % most)
+
+
+## With no timber left, one shout keeps Mateo out from under a bad roof.
+func _called_back() -> void:
+	var run := HeadingRun.new(_config(USUAL, 1))
+	run.timbers = 0
+	run.bays[9].merge({"timber": false, "crack": 0.75, "rate": 0.03}, true)
+	var inp := HeadingRun.IDLE.duplicate()
+	inp.shout = true
+	run.step(1.0 / 60.0, inp)
+	inp.shout = false
+	while run.bays[9].rubble <= 0.0 and not run.over:
+		run.step(1.0 / 60.0, inp)
+	_check(run.bays[9].rubble > 0.0 and run.mishaps.is_empty(), "Mateo stays out once he is shouted back")
 
 
 ## The real page, played by the driver at speed until it reports a result.
