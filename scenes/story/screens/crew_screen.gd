@@ -40,7 +40,7 @@ func paint() -> void:
 
 func _under() -> String:
 	if not final:
-		return "Invented men, standing in for the thousands who did the work."
+		return "Invented men, standing in for the real crews who did the work."
 	var late := run.seasons_against_history()
 	if late == 0:
 		return "Your choices kept about the pace the real job kept."

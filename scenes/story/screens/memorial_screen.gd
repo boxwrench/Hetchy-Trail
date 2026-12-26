@@ -23,6 +23,6 @@ func paint() -> void:
 	art.t = 0.0                      # nothing on this page moves
 	art.scenes.draw(&"memorial")
 	art.text(Vector2(X, 250), "MITCHELL SHAFT", 72, art.PAPER)
-	art.text(Vector2(X, 290), run.beat().date.to_upper(), 30, art.PAPER)
+	art.text(Vector2(X, 290), str(run.card().historical_year_start), 30, art.PAPER)
 	art.rect(X, 312, 120, 3, art.PAPER)
 	art.para(Vector2(X, 336), run.card().historical_fact, 22, art.PAPER, W)

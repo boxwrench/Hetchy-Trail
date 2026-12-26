@@ -32,7 +32,7 @@ func paint() -> void:
 func _left(show_it: bool) -> float:
 	var sheet := run.sheet()
 	if show_it:
-		art.text(Vector2(50, 66), "ORDERS   " + run.beat().date, 24, art.RED)
+		art.text(Vector2(50, 66), "ORDERS   " + sheet.date_label, 24, art.RED)
 		art.headline(Vector2(50, 134), sheet.title.to_upper(), 72, art.INK, 558, false)
 		art.rect(50, 148, 558, 4, art.INK)
 	var y := 164.0

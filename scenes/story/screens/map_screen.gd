@@ -39,7 +39,7 @@ func paint() -> void:
 	art.paper(Rect2(30, 502, 1220, 184))
 	if here >= 0:
 		var sheet := run.sheet()
-		art.text(Vector2(60, 544), "JOB %d OF 6     %s     %s" % [number, sheet.place.to_upper(), run.beat().date], 26, art.RED)
+		art.text(Vector2(60, 544), "JOB %d OF 6     %s     %s" % [number, sheet.place.to_upper(), sheet.date_label], 26, art.RED)
 		art.headline(Vector2(60, 606), sheet.title.to_upper(), 64, art.INK, 780, false)
 		art.para(Vector2(62, 618), sheet.task, 19, art.INK, 780)
 	else:
@@ -76,9 +76,10 @@ func _line() -> void:
 		art.line(from, to, art.INK, 15.0)
 		if done_stops.has(i):
 			art.line(from, to, LIT, 8.0)
-			if done_stops.size() == 6:
-				for k in 4:
-					art.dot(from.lerp(to, fposmod(k / 4.0 + t * 0.3, 1.0)), 3.5, art.CREAM)
+			# water readiness fills the line: more of it, more water moving
+			var drops := clampi(run.state.readiness / 3, 0, 8)
+			for k in drops:
+				art.dot(from.lerp(to, fposmod(float(k) / drops + t * 0.3, 1.0)), 3.5, art.CREAM)
 			if i == 3 and here < 0 and run.state.flags.has(&"row_expansion_secured"):
 				for k in 3:
 					var drop := Vector2(0, 14 + k * 9)

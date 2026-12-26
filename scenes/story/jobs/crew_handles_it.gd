@@ -1,19 +1,11 @@
 class_name CrewHandlesIt
-extends StoryScreen
+extends JobScreen
 ## Stands in for a job: a short scene, then a fair result. Also what a player
 ## gets by skipping, so nobody is ever stuck.
 
-signal finished(result: MinigameResult)
-
 const SECONDS := 2.6
 
-var cfg: MinigameConfig
 var over := false
-
-
-func open_job(p_run: StoryRun, p_cfg: MinigameConfig) -> void:
-	cfg = p_cfg
-	open(p_run)
 
 
 func _process(dt: float) -> void:

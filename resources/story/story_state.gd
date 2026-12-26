@@ -18,6 +18,7 @@ var support := 6
 var readiness := 0
 var crew := 7
 var seasons := 0                     # net seasons lost (+) or gained (-)
+var job_seasons := 0                 # the part of that from how jobs went
 var flags := {}                      # StringName -> true
 ## The one crewman sitting out the next job, or empty. Never a list, never a
 ## total: people are not an output variable.
@@ -38,6 +39,7 @@ func apply(c: EventChoice) -> void:
 
 ## Books the run the player chose to keep.
 func finish_job(sheet: JobSheet, r: MinigameResult) -> void:
+	var before := seasons
 	apply(sheet.outcomes[r.tier])
 	laid_up = &""
 	var seen := {}
@@ -51,6 +53,7 @@ func finish_job(sheet: JobSheet, r: MinigameResult) -> void:
 		apply(sheet.mishaps[m])
 		if laid_up == &"" and sheet.lays_up.has(m):
 			laid_up = sheet.lays_up[m]
+	job_seasons += seasons - before
 	tiers[sheet.job_id] = r.tier
 
 

@@ -3,10 +3,22 @@ extends Node
 ## Headless it checks the flow and that text fits. With a window and
 ## "-- --shots=<dir>" it also saves a picture of every page.
 
+## A job that ends when told to.
+class StandIn extends JobScreen:
+	func end(tier: StringName, mishaps := []) -> void:
+		var r := MinigameResult.make(cfg.minigame_id, 0, tier)
+		r.mishaps.assign(mishaps)
+		finished.emit(r)
+
+	func paint() -> void:
+		art.rect(0, 0, 1280, 720, art.MID)
+
+
 var passed := 0
 var failures: Array[String] = []
 var shots := ""
 var count := 0
+var finished: Array[String] = []
 
 
 func _ready() -> void:
@@ -27,6 +39,10 @@ func _ready() -> void:
 		await _press(KEY_SPACE)
 		await _play(main.get_child(0), 1)
 	await _leave(main)
+	await _playable_job(main)
+	await _mouse(main)
+	# a script error ends a section early without failing anything
+	_check(finished == ["leave", "job", "mouse"], "every section ran to its end, not only %s" % [finished])
 	for f in failures:
 		print("WALK FAIL: ", f)
 	if failures.is_empty():
@@ -82,10 +98,93 @@ func _leave(main: Node) -> void:
 	await _settle()
 	await _press(KEY_Y)
 	_check(main.get_child(0) is TitleScreen, "leaving returns to the title")
+	finished.append("leave")
+
+
+## The whole life of a playable job: prompt, run again, keep, hand over.
+func _playable_job(main: Node) -> void:
+	await _settle()
+	await _press(KEY_SPACE)
+	var story: Story = main.get_child(0)
+	story.playable = {&"supply_train": StandIn}
+	await _open_stand_in(story)
+	_check(story.page is StandIn, "GO TO WORK opens the job")
+	await _press(KEY_ESCAPE)
+	_check(story.leaving != null and story.leaving.in_job, "ESC in a job offers to hand it over")
+	_check(not story.leaving.overflows(), "the prompt fits")
+	story.page.end(&"poor", [&"hit_rockslide"])
+	_check(story.page is StandIn, "a job ending under the prompt waits")
+	await _settle()
+	await _snap("leave_job")
+	await _press(KEY_SPACE)
+	_check(story.page is JobResult and not story.page.overflows(), "the result shows once the prompt closes, and fits")
+	await _settle()
+	await _snap("mishap")
+	await _press(KEY_R)
+	_check(story.page is StandIn, "R runs it again")
+	_check(story.run.state.tiers.is_empty() and story.run.state.laid_up == &"", "a thrown-away run is not booked")
+	story.page.end(&"strong")
+	await _press(KEY_SPACE)
+	_check(story.page is JobResult, "mashing the work key does not skip the result")
+	await _settle()
+	await _press(KEY_SPACE)
+	_check(story.run.state.tiers == {&"supply_train": &"strong"} and story.run.state.crew == StoryState.new().crew, "only the kept run is booked")
+	await _open_stand_in(story)
+	await _press(KEY_ESCAPE)
+	await _settle()
+	await _press(KEY_C)
+	_check(story.page is CrewHandlesIt and story.leaving == null, "a job can be handed over halfway")
+	story.closed.emit()
+	await get_tree().process_frame
+	finished.append("job")
+
+
+func _open_stand_in(story: Story) -> void:
+	story.run.index = 3
+	story._show_beat()
+	for i in 2:
+		await _settle()
+		if i == 1:
+			_check(not story.page.overflows(), "a playable order sheet fits")
+			await _snap("orders")
+		await _press(KEY_SPACE)
+
+
+func _mouse(main: Node) -> void:
+	await _settle()
+	await _click(main.get_child(0).buttons[0].rect.get_center())
+	_check(main.get_child(0) is Story, "a click begins the story")
+	var story: Story = main.get_child(0)
+	story.run.index = 10                 # a page whose CARRY ON lies over the next choices
+	story._show_beat()
+	await _settle()
+	var at: Vector2 = story.page.buttons[0].rect.get_center()
+	await _click(at)
+	_check(story.run.index == 11, "a click carries on")
+	await _click(at, true)
+	await get_tree().create_timer(0.4).timeout
+	await _click(at)
+	_check(story.run.index == 11, "a double or hasty click does not answer the next card")
+	await _settle()
+	await _click(story.page.buttons[1].rect.get_center())
+	_check(story.run.state.picks.get(&"mud_bay_and_bridge_finance") == 1, "a click answers a choice")
+	finished.append("mouse")
+
+
+func _click(at: Vector2, double := false) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = get_tree().root.get_final_transform() * at
+		e.global_position = e.position
+		e.pressed = down
+		e.double_click = double and down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
 
 
 func _settle() -> void:
-	await get_tree().create_timer(StoryScreen.GUARD + 0.15).timeout
+	await get_tree().create_timer(StoryScreen.LONG_GUARD + 0.15).timeout
 
 
 func _press(key: int) -> void:

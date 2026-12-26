@@ -7,34 +7,35 @@ extends RefCounted
 ## "after" beat), so no card gives away how a job went.
 
 ## kind: crew, choice, page, job, after, memorial, map, roll_call.
-## scene: a Poster scene id. Jobs name the map stop they light.
+## scene: a Poster scene id. Jobs name the map stop they light, and take their
+## date from their job sheet.
 const BEATS: Array[Dictionary] = [
 	{"kind": &"crew", "date": "1914", "scene": &"idle"},
 	{"kind": &"choice", "id": &"cut_the_first_road", "date": "1914", "scene": &"sierra"},
 	{"kind": &"page", "id": &"hetch_hetchy_railroad", "date": "1915-1917", "scene": &"sierra"},
-	{"kind": &"job", "id": &"supply_train", "date": "1922", "scene": &"sierra", "stop": 0},
+	{"kind": &"job", "id": &"supply_train", "scene": &"sierra", "stop": 0},
 	{"kind": &"page", "id": &"power_before_water", "date": "1917-1918", "scene": &"sierra"},
 	{"kind": &"page", "id": &"find_bedrock", "date": "1919-1923", "scene": &"sierra"},
 	{"kind": &"choice", "id": &"railroad_excursions", "date": "1916-1923", "scene": &"title"},
 	{"kind": &"choice", "id": &"twelve_faces_one_line", "date": "1917-1925", "scene": &"headings", "split": true},
-	{"kind": &"job", "id": &"the_heading", "date": "1917-1925", "scene": &"headings", "stop": 1},
+	{"kind": &"job", "id": &"the_heading", "scene": &"headings", "stop": 1},
 	{"kind": &"after", "id": &"twelve_faces_one_line", "date": "1925", "scene": &"headings"},
 	{"kind": &"page", "id": &"protect_the_reservoir", "date": "1923-1925", "scene": &"headings"},
 	{"kind": &"choice", "id": &"mud_bay_and_bridge_finance", "date": "1924-1925", "scene": &"bay", "split": true},
-	{"kind": &"job", "id": &"under_the_bay", "date": "1925", "scene": &"bay", "stop": 5},
+	{"kind": &"job", "id": &"under_the_bay", "scene": &"bay", "stop": 5},
 	{"kind": &"after", "id": &"mud_bay_and_bridge_finance", "date": "1925", "scene": &"bay"},
 	{"kind": &"choice", "id": &"six_camps_in_the_foothills", "date": "1925-1926", "scene": &"idle"},
 	{"kind": &"choice", "id": &"the_803_foot_month", "date": "1926", "scene": &"foothills", "split": true},
-	{"kind": &"job", "id": &"record_month", "date": "1926", "scene": &"foothills", "stop": 2},
+	{"kind": &"job", "id": &"record_month", "scene": &"foothills", "stop": 2},
 	{"kind": &"after", "id": &"the_803_foot_month", "date": "1926-1929", "scene": &"foothills", "job": &"record_month"},
 	{"kind": &"page", "id": &"gravity_or_pumps", "date": "1927", "scene": &"coast"},
 	{"kind": &"choice", "id": &"room_for_four_pipes", "date": "1930-1931", "scene": &"valley"},
-	{"kind": &"job", "id": &"forty_seven_miles", "date": "1931", "scene": &"valley", "stop": 3},
+	{"kind": &"job", "id": &"forty_seven_miles", "scene": &"valley", "stop": 3},
 	{"kind": &"page", "id": &"forty_seven_miles_of_steel", "date": "1931-1932", "scene": &"valley"},
-	{"kind": &"memorial", "id": &"mitchell_shaft_memorial", "date": "17 July 1931", "scene": &"memorial"},
+	{"kind": &"memorial", "id": &"mitchell_shaft_memorial", "date": "1931", "scene": &"memorial"},
 	{"kind": &"page", "id": &"sell_the_bonds_finish_the_bore", "date": "May 1932", "scene": &"vote", "split": true},
 	{"kind": &"choice", "id": &"crane_ridge_closes_in", "date": "1928-1933", "scene": &"coast", "split": true},
-	{"kind": &"job", "id": &"squeezing_ground", "date": "1932-1934", "scene": &"coast", "stop": 4},
+	{"kind": &"job", "id": &"squeezing_ground", "scene": &"coast", "stop": 4},
 	{"kind": &"after", "id": &"crane_ridge_closes_in", "date": "1933", "scene": &"coast"},
 	{"kind": &"after", "id": &"sell_the_bonds_finish_the_bore", "date": "January 1934", "scene": &"coast"},
 	{"kind": &"page", "id": &"across_sunol_valley", "date": "1933-1934", "scene": &"valley"},

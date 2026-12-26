@@ -361,6 +361,6 @@ not `GameState` or `EventManager`.
 - `resources/story/job_sheet.gd` — one job's words and consequences, authored in
   `content/jobs/*.md` and built by `tools/import_jobs`.
 - `scenes/story/story.gd` — shows the right page and passes answers back. To
-  make a job playable, add its script to `PLAYABLE`.
+  make a job playable, extend `JobScreen` and add its `preload` to `PLAYABLE`.
 - `scenes/story/screens/` — one script per kind of page.
 - `scenes/story/art/` — the poster drawing kit. All art is drawn in code.

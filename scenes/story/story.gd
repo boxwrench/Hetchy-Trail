@@ -5,13 +5,16 @@ extends Control
 
 signal closed
 
-## job_id -> scene script, for jobs that can be played. Everything else is
-## handled by the crew.
+## job_id -> preload() of a JobScreen script, for jobs that can be played, e.g.
+## &"supply_train": preload("res://scenes/story/jobs/supply_train.gd").
+## Everything else is handled by the crew.
 const PLAYABLE := {}
 
 var run := StoryRun.new()
 var page: StoryScreen
 var leaving: LeaveScreen
+var playable: Dictionary = PLAYABLE  # tools swap in a stand-in job here
+var held: Callable                   # a job that ended while the prompt was up
 
 
 func _ready() -> void:
@@ -37,15 +40,27 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _ask_to_leave() -> void:
 	page.process_mode = Node.PROCESS_MODE_DISABLED
 	leaving = LeaveScreen.new()
+	leaving.in_job = page is JobScreen and not page is CrewHandlesIt
 	add_child(leaving)
 	leaving.open(run)
-	leaving.done.connect(func(answer: int):
-		leaving.queue_free()
-		leaving = null
-		if answer == 1:
+	leaving.done.connect(_on_leave_answer)
+
+
+func _on_leave_answer(answer: int) -> void:
+	leaving.queue_free()
+	leaving = null
+	var ended := held
+	held = Callable()
+	match answer:
+		LeaveScreen.LEAVE:
 			closed.emit()
-		else:
-			page.process_mode = Node.PROCESS_MODE_INHERIT)
+		LeaveScreen.HAND_OVER:
+			_open_job(false)
+		_:
+			page.process_mode = Node.PROCESS_MODE_INHERIT
+			page.rearm()
+			if ended.is_valid():
+				ended.call()
 
 
 func _show(screen: StoryScreen, on_done: Callable) -> void:
@@ -101,12 +116,12 @@ func _on_choice(answer: int) -> void:
 
 func _show_orders() -> void:
 	var sheet := OrderSheet.new()
-	sheet.playable = PLAYABLE.has(run.beat().id)
+	sheet.playable = playable.has(run.beat().id)
 	_show(sheet, func(answer: int): _open_job(answer == OrderSheet.PLAY))
 
 
 func _open_job(play_it: bool) -> void:
-	var job: StoryScreen = PLAYABLE[run.beat().id].new() if play_it else CrewHandlesIt.new()
+	var job: JobScreen = playable[run.beat().id].new() if play_it else CrewHandlesIt.new()
 	if page != null:
 		remove_child(page)
 		page.queue_free()
@@ -117,6 +132,9 @@ func _open_job(play_it: bool) -> void:
 
 
 func _show_result(result: MinigameResult, played: bool) -> void:
+	if leaving != null:
+		held = _show_result.bind(result, played)
+		return
 	var screen := JobResult.new()
 	screen.result = result
 	screen.can_repeat = played

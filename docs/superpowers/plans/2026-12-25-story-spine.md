@@ -148,6 +148,6 @@ Rules: a split card applies nothing until its `after`; `after 11` shows only the
 
 ### Task 6: Docs and review
 
-- [ ] `docs/ROADMAP.md`: active design is the six-jobs spec; add the new checks; apply the spec's "Rules this changes" rows that have landed. `docs/technical_design.md`: a short "Story" section naming the files above.
-- [ ] Fresh reviewer reads the whole branch against the spec; fix what is confirmed.
-- [ ] All harnesses pass. Commit `docs: story spine landed`.
+- [x] `docs/ROADMAP.md`: active design is the six-jobs spec; add the new checks; apply the spec's "Rules this changes" rows that have landed. `docs/technical_design.md`: a short "Story" section naming the files above.
+- [x] Fresh reviewer reads the whole branch against the spec; fix what is confirmed.
+- [x] All harnesses pass. Commit `docs: story spine landed`.

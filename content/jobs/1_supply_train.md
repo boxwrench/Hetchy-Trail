@@ -60,4 +60,4 @@ crew: -1
 time: 0
 lays_up: finn
 
-Dutch: We hit the slide, and the kid took a knock. Finn will mend, but he's sitting out the next job.
+Dutch: We hit the slide, and the kid took a knock. He'll mend.

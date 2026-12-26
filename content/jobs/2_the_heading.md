@@ -2,7 +2,7 @@
 job_id: the_heading
 title: The Heading
 place: Mountain Tunnel
-date_label: To 1925
+date_label: 1917-1925
 ---
 
 ## Task
@@ -60,7 +60,7 @@ crew: -1
 time: 0
 lays_up: dutch
 
-Mateo: Dutch was too close when it went. He'll mend, but he's sitting out the next job.
+Mateo: Dutch was too close when it went. He'll mend.
 
 ## Mishap: roof_fall
 
@@ -71,4 +71,4 @@ crew: -1
 time: 0
 lays_up: mateo
 
-Dutch: The roof came in on Mateo. He'll mend, but he's sitting out the next job.
+Dutch: The roof came in on Mateo. He'll mend.

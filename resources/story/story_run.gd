@@ -105,9 +105,9 @@ func effects() -> Array[Dictionary]:
 
 
 ## Seasons the player's choices ran longer (+) or shorter (-) than the choices
-## actually made, counting only the cards this story shows.
+## actually made, plus the time won or lost on the jobs.
 func seasons_against_history() -> int:
-	var late := 0
+	var late := state.job_seasons
 	for event_id in state.picks:
 		var c: EventCard = cards[event_id]
 		late += c.choices[state.picks[event_id]].time_delta_seasons - c.choices[c.canonical_choice].time_delta_seasons

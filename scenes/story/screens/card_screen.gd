@@ -24,6 +24,7 @@ func build() -> void:
 		type -= 1
 	var foot := minf(_lay(false), _floor())
 	if mode == Mode.ASK:
+		guard = LONG_GUARD
 		_lay_choices()
 	else:
 		add_button(Rect2(X, foot + 18, W, 50), "CARRY ON", -1)
@@ -62,17 +63,17 @@ func _lay(show_it: bool) -> float:
 		var words := card.event_description if run.beat().get("split", false) else card.historical_fact
 		return y + art.para(Vector2(X, y), words, type + 1, art.INK, W, show_it)
 	# When the job itself decided the outcome, the crew has already told it.
+	var c := run.picked()
+	y += art.para(Vector2(X, y), c.label, type + 3, art.RED, W, show_it) + 6
 	if not run.beat().has("job"):
-		var c := run.picked()
-		y += art.para(Vector2(X, y), c.label, type + 3, art.RED, W, show_it) + 6
 		y += art.para(Vector2(X, y), c.outcome_text, type, art.INK, W, show_it) + 10
-		var cost := StoryWords.cost(c)
-		if cost != "":
-			var hh: float = art.para(Vector2.ZERO, cost, SMALLEST, art.INK, W - 20, false) + 12
-			if show_it:
-				art.rect(X, y, W, hh, Color("d9cdb4"))
-			art.para(Vector2(X + 10, y + 6), cost, SMALLEST, art.INK, W - 20, show_it)
-			y += hh + 14
+	var cost := StoryWords.cost(c)
+	if cost != "":
+		var hh: float = art.para(Vector2.ZERO, cost, SMALLEST, art.INK, W - 20, false) + 12
+		if show_it:
+			art.rect(X, y, W, hh, Color("d9cdb4"))
+		art.para(Vector2(X + 10, y + 6), cost, SMALLEST, art.INK, W - 20, show_it)
+		y += hh + 14
 	if show_it:
 		art.rect(X, y, 262, 32, art.INK)
 		art.text(Vector2(X, y + 25), "WHAT REALLY HAPPENED", 26, art.AMBER, 262, true)

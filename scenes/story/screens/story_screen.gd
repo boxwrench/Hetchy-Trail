@@ -6,7 +6,9 @@ extends Control
 ## -1 when there was nothing to choose.
 signal done(answer: int)
 
-const GUARD := 0.25                  # ignore keys carried over from the last page
+const FADE := 0.25
+const GUARD := 0.35                  # ignore presses carried over from the last page
+const LONG_GUARD := 0.8              # where a stray press would cost the player something
 const SMALLEST := 16                 # px at 1280x720
 
 var art := Poster.new()
@@ -15,6 +17,8 @@ var run: StoryRun
 var buttons: Array[Dictionary] = []
 var t := 0.0
 var answered := false
+var guard := GUARD
+var awake := 0.0                     # seconds since the page could last be answered
 
 
 func open(p_run: StoryRun) -> void:
@@ -29,7 +33,13 @@ func _ready() -> void:
 
 func _process(dt: float) -> void:
 	t += dt
+	awake += dt
 	queue_redraw()
+
+
+## Starts the guard again, after something has covered the page.
+func rearm() -> void:
+	awake = 0.0
 
 
 func _draw() -> void:
@@ -39,8 +49,8 @@ func _draw() -> void:
 	paint()
 	for b in buttons:
 		_paint_button(b)
-	if t < GUARD:
-		draw_rect(Rect2(0, 0, 1280, 720), Color(art.INK, 1.0 - t / GUARD))
+	if t < FADE:
+		draw_rect(Rect2(0, 0, 1280, 720), Color(art.INK, 1.0 - t / FADE))
 
 
 ## Overridden: place buttons.
@@ -69,14 +79,14 @@ func has_button(label: String) -> bool:
 
 
 func answer_with(answer: int) -> void:
-	if answered or t < GUARD:
+	if answered or awake < guard:
 		return
 	answered = true
 	done.emit(answer)
 
 
 func _gui_input(e: InputEvent) -> void:
-	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+	if e is InputEventMouseButton and e.pressed and not e.double_click and e.button_index == MOUSE_BUTTON_LEFT:
 		for b in buttons:
 			if b.rect.has_point(e.position):
 				accept_event()

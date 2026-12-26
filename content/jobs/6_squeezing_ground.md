@@ -2,7 +2,7 @@
 job_id: squeezing_ground
 title: Squeezing Ground
 place: Coast Range Tunnel
-date_label: To January 1934
+date_label: 1932-1934
 ---
 
 ## Task

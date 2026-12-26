@@ -89,7 +89,6 @@ func _play(tier: StringName, answer: int) -> StoryRun:
 				_check(run.choose(answer if answer >= 0 else run.card().canonical_choice), "%s: %s answers" % [tag, b.id])
 			&"job":
 				_check(run.sheet() != null, "%s: job %s exists" % [tag, b.id])
-				_check(not (b.id == &"squeezing_ground" and run.state.laid_up != &""), "%s: nobody is out after the memorial" % tag)
 				run.keep(_result(b.id, tier))
 			&"memorial":
 				var was := [run.state.funds, run.state.support, run.state.readiness, run.state.crew, run.state.seasons]
@@ -117,7 +116,14 @@ func _walks() -> void:
 	_check(again.index == 0 and again.state.funds == 30 and again.state.flags.is_empty() and again.state.picks.is_empty(), "a second story starts clean")
 
 
+## A thrown-away run leaves no mark, and jobs count toward the time told at the end.
 func _abandoned_run() -> void:
+	_check(StoryRun.new().sheets[&"forty_seven_miles"].lays_up.is_empty(), "nobody can be laid up going into the memorial")
+	var late := _play(&"poor", -1)
+	var kept := _play(&"fair", -1)
+	_check(kept.seasons_against_history() == 0, "the real choices and fair work keep the real pace")
+	_check(late.seasons_against_history() > 0, "poor jobs are told as time lost")
+	_check(late.state.seasons - kept.state.seasons == late.seasons_against_history(), "the time told is the time booked")
 	var a := StoryRun.new()
 	while a.beat().kind != &"job":
 		if a.beat().kind == &"choice":
@@ -141,3 +147,25 @@ func _effects() -> void:
 		for pick in StoryBeats.EFFECTS[event_id]:
 			var job: StringName = StoryBeats.EFFECTS[event_id][pick].job
 			_check(asked >= 0 and used.get(job, -1) > asked, "%s is asked before %s" % [event_id, job])
+	# every setting, as the job receives it: [card, answer, job, key, value]
+	for want in [
+			[&"cut_the_first_road", 0, &"supply_train", "bonus_seconds", 15],
+			[&"twelve_faces_one_line", 0, &"the_heading", "bonus_seconds", -30],
+			[&"twelve_faces_one_line", 0, &"the_heading", "extra_timber", 2],
+			[&"mud_bay_and_bridge_finance", 1, &"under_the_bay", "stores", 0],
+			[&"six_camps_in_the_foothills", 1, &"record_month", "pace", 1],
+			[&"the_803_foot_month", 0, &"record_month", "target", &"record"],
+			[&"the_803_foot_month", 1, &"record_month", "target", &"steady"],
+			[&"crane_ridge_closes_in", 0, &"squeezing_ground", "support", &"gunite"],
+			[&"crane_ridge_closes_in", 1, &"squeezing_ground", "support", &"timber"]]:
+		var run := StoryRun.new()
+		run.state.picks[want[0]] = want[1]
+		while run.beat().get("id", &"") != want[2]:
+			run.index += 1
+		_check(run.job_config().params.get(want[3]) == want[4], "%s answer %d sets %s" % [want[0], want[1] + 1, want[3]])
+		run.state.picks[want[0]] = 1 - want[1]
+		_check(run.job_config().params.get(want[3]) != want[4], "the other answer to %s does not" % want[0])
+	var out := StoryRun.new()
+	out.index = 3
+	out.state.laid_up = &"finn"
+	_check(out.job_config().params.out == &"finn", "a job is told who is laid up")

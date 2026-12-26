@@ -5,12 +5,12 @@
 
 [sub_resource type="Resource" id="mishap_caught_by_blast"]
 script = ExtResource("1_3rjvm")
-outcome_text = "Mateo: Dutch was too close when it went. He'll mend, but he's sitting out the next job."
+outcome_text = "Mateo: Dutch was too close when it went. He'll mend."
 crew_wellbeing_delta = -1
 
 [sub_resource type="Resource" id="mishap_roof_fall"]
 script = ExtResource("1_3rjvm")
-outcome_text = "Dutch: The roof came in on Mateo. He'll mend, but he's sitting out the next job."
+outcome_text = "Dutch: The roof came in on Mateo. He'll mend."
 crew_wellbeing_delta = -1
 
 [sub_resource type="Resource" id="outcome_poor"]
@@ -34,7 +34,7 @@ script = ExtResource("2_ddy10")
 job_id = &"the_heading"
 title = "The Heading"
 place = "Mountain Tunnel"
-date_label = "To 1925"
+date_label = "1917-1925"
 task = "Drill, load and blast your way forward, and timber the roof before it comes down."
 controls = "A D move, W S aim, SPACE drill or shovel, E timber or help, F light the fuse, Q warn the crew, 1 2 3 powder."
 real = "Crews really did drill and blast these tunnels and timber the headings, and falling rock was a constant threat. Mountain Tunnel was completed in 1925."

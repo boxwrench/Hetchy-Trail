@@ -13,6 +13,7 @@ var can_repeat := true
 
 
 func build() -> void:
+	guard = LONG_GUARD               # the work key is also CARRY ON
 	var foot := _lay(false) + 24
 	if can_repeat:
 		add_button(Rect2(X, foot, 290, 56), "CARRY ON", CARRY_ON, [KEY_SPACE, KEY_ENTER], 38)

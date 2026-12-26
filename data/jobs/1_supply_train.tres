@@ -5,7 +5,7 @@
 
 [sub_resource type="Resource" id="mishap_hit_rockslide"]
 script = ExtResource("1_gqe8n")
-outcome_text = "Dutch: We hit the slide, and the kid took a knock. Finn will mend, but he's sitting out the next job."
+outcome_text = "Dutch: We hit the slide, and the kid took a knock. He'll mend."
 crew_wellbeing_delta = -1
 
 [sub_resource type="Resource" id="outcome_poor"]
