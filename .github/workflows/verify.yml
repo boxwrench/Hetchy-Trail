@@ -81,6 +81,12 @@ jobs:
       - name: Story walk
         run: godot --headless res://tools/story_walk.tscn
 
+      - name: Job 1, The Supply Train
+        run: godot --headless res://tools/train_check.tscn
+
+      - name: Job 2, The Heading
+        run: godot --headless res://tools/heading_check.tscn
+
       - name: Poster kit
         run: godot --headless res://tools/poster_check.tscn
 

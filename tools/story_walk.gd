@@ -40,9 +40,10 @@ func _ready() -> void:
 		await _play(main.get_child(0), 1)
 	await _leave(main)
 	await _playable_job(main)
+	await _real_jobs(main)
 	await _mouse(main)
 	# a script error ends a section early without failing anything
-	_check(finished == ["leave", "job", "mouse"], "every section ran to its end, not only %s" % [finished])
+	_check(finished == ["leave", "job", "real jobs", "mouse"], "every section ran to its end, not only %s" % [finished])
 	for f in failures:
 		print("WALK FAIL: ", f)
 	if failures.is_empty():
@@ -78,7 +79,7 @@ func _play(story: Story, option: int) -> void:
 			_check(beats_seen.size() == StoryBeats.BEATS.size(), "every beat was shown")
 			_check(held_back == 9, "nine choices were asked, not %d" % held_back)
 			_check(story.run.state.ending() == &"steady", "a handed-over story ends steady")
-		await _press(KEY_SPACE)
+		await _press(KEY_C if page is OrderSheet and page.playable else KEY_SPACE)
 
 
 ## ESC asks first, and staying keeps the page.
@@ -140,7 +141,11 @@ func _playable_job(main: Node) -> void:
 
 
 func _open_stand_in(story: Story) -> void:
-	story.run.index = 3
+	await _open_job(story, 3)
+
+
+func _open_job(story: Story, beat: int) -> void:
+	story.run.index = beat
 	story._show_beat()
 	for i in 2:
 		await _settle()
@@ -148,6 +153,48 @@ func _open_stand_in(story: Story) -> void:
 			_check(not story.page.overflows(), "a playable order sheet fits")
 			await _snap("orders")
 		await _press(KEY_SPACE)
+
+
+## Every job in PLAYABLE, worked with real keys, stopped, resumed and handed over.
+func _real_jobs(main: Node) -> void:
+	await _settle()
+	await _press(KEY_SPACE)
+	var story: Story = main.get_child(0)
+	for i in StoryBeats.BEATS.size():
+		if not Story.PLAYABLE.has(StoryBeats.BEATS[i].get("id", &"")):
+			continue
+		var id: StringName = StoryBeats.BEATS[i].id
+		await _open_job(story, i)
+		var job := story.page as JobScreen
+		_check(job != null and job.get_script() == Story.PLAYABLE[id], "%s opens from its orders" % id)
+		var key := KEY_RIGHT
+		_hold(key, true)
+		await get_tree().create_timer(3.0).timeout
+		_hold(key, false)
+		await _snap(id)
+		await _press(KEY_ESCAPE)
+		_check(story.leaving != null and story.leaving.in_job, "%s can be stopped" % id)
+		var stood := job.t
+		await _settle()
+		await _snap("%s_stopped" % id)
+		_check(job.t == stood, "%s waits while it is stopped" % id)
+		await _press(KEY_SPACE)
+		await _settle()
+		_check(story.page == job and job.t > stood, "%s goes on afterwards" % id)
+		await _press(KEY_ESCAPE)
+		await _settle()
+		await _press(KEY_C)
+		_check(story.page is CrewHandlesIt, "%s can be handed over" % id)
+	story.closed.emit()
+	await get_tree().process_frame
+	finished.append("real jobs")
+
+
+func _hold(key: int, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.keycode = key
+	e.pressed = down
+	Input.parse_input_event(e)
 
 
 func _mouse(main: Node) -> void:

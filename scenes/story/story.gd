@@ -5,10 +5,12 @@ extends Control
 
 signal closed
 
-## job_id -> preload() of a JobScreen script, for jobs that can be played, e.g.
-## &"supply_train": preload("res://scenes/story/jobs/supply_train.gd").
+## job_id -> preload() of a JobScreen script, for jobs that can be played.
 ## Everything else is handled by the crew.
-const PLAYABLE := {}
+const PLAYABLE := {
+	&"supply_train": preload("res://scenes/story/jobs/supply_train/supply_train.gd"),
+	&"the_heading": preload("res://scenes/story/jobs/heading/heading.gd"),
+}
 
 var run := StoryRun.new()
 var page: StoryScreen

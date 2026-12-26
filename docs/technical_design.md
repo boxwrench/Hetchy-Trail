@@ -362,5 +362,7 @@ not `GameState` or `EventManager`.
   `content/jobs/*.md` and built by `tools/import_jobs`.
 - `scenes/story/story.gd` — shows the right page and passes answers back. To
   make a job playable, extend `JobScreen` and add its `preload` to `PLAYABLE`.
+- `scenes/story/jobs/` — one folder per job: a rules class with no drawing or
+  input, a `JobScreen`, and its drawing. `tools/<job>_driver.gd` plays the rules.
 - `scenes/story/screens/` — one script per kind of page.
 - `scenes/story/art/` — the poster drawing kit. All art is drawn in code.

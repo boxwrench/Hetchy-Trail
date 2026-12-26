@@ -47,8 +47,8 @@ and the balance/content pass remain open.
 [**Six Jobs: story redesign**](superpowers/specs/2026-12-25-six-jobs-story-design.md)
 — approved 2026-12-25 and now in force. A fixed story in date order, one crew,
 six hands-on jobs. The [story spine](superpowers/plans/2026-12-25-story-spine.md)
-is built: title to roll call, with the crew handling every job. Jobs come next,
-one at a time. **The old campaign below stays working until its step 4 deletes
+is built: title to roll call. [Jobs 1 and 2](superpowers/plans/2026-12-26-jobs-one-and-two.md)
+are playable; the crew handles the other four until each is built. **The old campaign below stays working until its step 4 deletes
 it; add nothing to it.**
 
 [Minigames & Campaign Restructure](superpowers/specs/2026-07-27-minigames-and-campaign-restructure-design.md)
@@ -182,12 +182,15 @@ godot --headless res://tools/main_flow_test.tscn
 godot --headless res://tools/story_check.tscn
 godot --headless res://tools/story_walk.tscn
 godot --headless res://tools/poster_check.tscn
+godot --headless res://tools/train_check.tscn
+godot --headless res://tools/heading_check.tscn
 ```
 
 `story_check` plays the story's rules on every tier and choice. `story_walk`
 plays the real screens with real key presses and checks that all text fits; run
 it in a window with `--disable-vsync -- --shots=<dir>` for a picture of every
-page. `poster_check` draws every scene.
+page. `poster_check` draws every scene. `train_check` and `heading_check` play
+their job by rule with careful, clumsy and reckless hands.
 
 `minigame_check` validates the module contract's wiring: every binding names a
 real card, every tier maps to a choice that card actually authors, and every
