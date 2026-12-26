@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_3rjvm"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_ddy10"]
+
+[sub_resource type="Resource" id="mishap_caught_by_blast"]
+script = ExtResource("1_3rjvm")
+outcome_text = "Mateo: Dutch was too close when it went. He'll mend, but he's sitting out the next job."
+crew_wellbeing_delta = -1
+
+[sub_resource type="Resource" id="mishap_roof_fall"]
+script = ExtResource("1_3rjvm")
+outcome_text = "Dutch: The roof came in on Mateo. He'll mend, but he's sitting out the next job."
+crew_wellbeing_delta = -1
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_3rjvm")
+outcome_text = "Dutch: Hard shift and not much tunnel to show for it. Rock doesn't care how tired you are."
+funds_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_3rjvm")
+outcome_text = "Mateo: Fair footage, and the timber's holding. The next shift can pick up where we stopped."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_3rjvm")
+outcome_text = "Mateo: Good footage and a sound roof over it. That's how a heading ought to look."
+water_readiness_delta = 1
+crew_wellbeing_delta = 1
+
+[resource]
+script = ExtResource("2_ddy10")
+job_id = &"the_heading"
+title = "The Heading"
+place = "Mountain Tunnel"
+date_label = "To 1925"
+task = "Drill, load and blast your way forward, and timber the roof before it comes down."
+controls = "A D move, W S aim, SPACE drill or shovel, E timber or help, F light the fuse, Q warn the crew, 1 2 3 powder."
+real = "Crews really did drill and blast these tunnels and timber the headings, and falling rock was a constant threat. Mountain Tunnel was completed in 1925."
+invented = "Dutch, Mateo and Finn are fictional. We made up this shift, this stretch of rock and how far you can dig in it."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}
+mishaps = {
+&"caught_by_blast": SubResource("mishap_caught_by_blast"),
+&"roof_fall": SubResource("mishap_roof_fall")
+}
+lays_up = {
+&"caught_by_blast": &"dutch",
+&"roof_fall": &"mateo"
+}

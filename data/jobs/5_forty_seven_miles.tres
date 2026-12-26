@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_k7mvn"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_2ijgj"]
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_k7mvn")
+outcome_text = "Mateo: One gang waiting on another, all day long. We paid good men to stand in a ditch."
+funds_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_k7mvn")
+outcome_text = "Finn: A few stops and starts, but there's a good stretch of pipe in the ground."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_k7mvn")
+outcome_text = "Dutch: Trench, pipe, rivets, and never a gap between them. Prettiest straight line I ever helped make."
+water_readiness_delta = 1
+time_delta_seasons = -1
+
+[resource]
+script = ExtResource("2_2ijgj")
+job_id = &"forty_seven_miles"
+title = "Forty-Seven Miles"
+place = "San Joaquin Valley"
+date_label = "1931"
+task = "Keep the trench, pipe and riveting gangs all working, so nobody stands idle."
+controls = "Not built yet: the crew will handle this one."
+real = "The first San Joaquin pipeline ran about 47.5 miles between Oakdale and Tesla. It was built in 1931 and 1932 from welded and riveted steel sections."
+invented = "Dutch, Mateo and Finn are fictional. We made up these gangs and the order they work in."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}

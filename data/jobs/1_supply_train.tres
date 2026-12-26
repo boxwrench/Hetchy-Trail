@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_gqe8n"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_g12st"]
+
+[sub_resource type="Resource" id="mishap_hit_rockslide"]
+script = ExtResource("1_gqe8n")
+outcome_text = "Dutch: We hit the slide, and the kid took a knock. Finn will mend, but he's sitting out the next job."
+crew_wellbeing_delta = -1
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_gqe8n")
+outcome_text = "Mateo: Long night, thin load. They'll be waiting on cement up the hill, and we'll be hauling again tomorrow."
+funds_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_gqe8n")
+outcome_text = "Dutch: Not pretty, but the cement's up the hill. She'll do."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_gqe8n")
+outcome_text = "Mateo: Hardly a sack out of place, and daylight to spare. I'd ride behind that engine any day."
+water_readiness_delta = 1
+time_delta_seasons = -1
+
+[resource]
+script = ExtResource("2_g12st")
+job_id = &"supply_train"
+title = "The Supply Train"
+place = "Priest Hill"
+date_label = "1922"
+task = "Bring the cement train up Priest Hill before dark, with the load still aboard."
+controls = "RIGHT steam, LEFT brake, SPACE sand, UP whistle."
+real = "From spring 1922, Shay engine No. 6 hauled slow cement trains up the steep grade of Priest Hill. The railroad carried cement, equipment, workers and supplies to the mountain project."
+invented = "Dutch, Mateo and Finn are fictional. We made up this run, its hazards and the shape of the hill."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}
+mishaps = {
+&"hit_rockslide": SubResource("mishap_hit_rockslide")
+}
+lays_up = {
+&"hit_rockslide": &"finn"
+}

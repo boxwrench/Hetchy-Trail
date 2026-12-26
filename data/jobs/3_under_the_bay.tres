@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_ueyd2"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_umeo6"]
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_ueyd2")
+outcome_text = "Finn: Tide had us beat all day. We'll be pulling that one up and setting it again."
+funds_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_ueyd2")
+outcome_text = "Finn: Took a few tries, but she's down in the mud where she belongs."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_ueyd2")
+outcome_text = "Finn: Set her down first try, soft as an egg. Wish my mother had seen it!"
+funds_delta = 1
+water_readiness_delta = 1
+
+[resource]
+script = ExtResource("2_umeo6")
+job_id = &"under_the_bay"
+title = "Under the Bay"
+place = "The Bay Crossing"
+date_label = "1925"
+task = "Lower a section of steel pipe through the muddy water and set it on its joint."
+controls = "Not built yet: the crew will handle this one."
+real = "Bay Crossing Pipeline No. 1 was placed in a trench through bay mud, about 75 feet below the water in places. It was completed in 1925."
+invented = "Dutch, Mateo and Finn are fictional. We made up this barge, this tide and this way of lowering the pipe."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}

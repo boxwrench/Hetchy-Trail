@@ -60,3 +60,40 @@ refuse to build if you:
 
 You cannot break the game by editing prose. The build step catches everything
 else before it reaches the game.
+
+## Job sheets
+
+The story's six hands-on jobs each have one file in `jobs/`. There are always
+exactly six, and each file name is the job's number and its `job_id`.
+
+- **Task**: what the player has to do, in one sentence.
+- **Controls**: the keys. Change these only with the developer.
+- **Real** and **Invented**: what the record supports, and what we made up. The
+  player reads both before the job. **Every invention must be named here.**
+- **Outcome: poor**, **fair** and **strong**: what the crew says after the job.
+- **Mishap: <name>**: something that went wrong on the way. `lays_up:` names the
+  man who sits out the next job: `dutch`, `mateo` or `finn`.
+
+All the writing is safe to change. Start each crew line with the speaker's name
+and a colon, as in `Dutch: She'll do.` A man who may be laid up should not
+speak in the next job.
+
+Effects sit above the crew's words, and are smaller than on cards:
+
+| Result | What it may change |
+|---|---|
+| strong | `readiness: 1`, and at most one other gain of 1 |
+| fair | nothing |
+| poor | a cost of 1 on at most two |
+| mishap | a cost of 1 on at most one |
+
+For `time:`, a cost is `1` (a season lost) and a gain is `-1`. Jobs have no
+`grants:` or `repeat:`; only cards do. The Forty-Seven Miles job never lays
+anyone up, because the Mitchell Shaft memorial follows it.
+
+To rebuild the game's data after an edit:
+
+    godot --headless res://tools/import_jobs.tscn
+
+Like the card command, it names the file and line of any mistake, and writes
+nothing until all six files are right.

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_ybr8r"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_kkfnv"]
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_ybr8r")
+outcome_text = "Dutch: The ground took back a lot of what we dug. We'll open it again, slowly."
+crew_wellbeing_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_ybr8r")
+outcome_text = "Mateo: We stopped when the lamp said stop, and waited for clean air. The tunnel's open."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_ybr8r")
+outcome_text = "Finn: We checked the air every time, and we never rushed it. The ground is holding."
+water_readiness_delta = 1
+crew_wellbeing_delta = 1
+
+[resource]
+script = ExtResource("2_kkfnv")
+job_id = &"squeezing_ground"
+title = "Squeezing Ground"
+place = "Coast Range Tunnel"
+date_label = "To January 1934"
+task = "Hold the tunnel open where the ground is closing in, and stop to clear the air when the lamp warns of gas."
+controls = "Not built yet: the crew will handle this one."
+real = "At Crane Ridge, about 2,500 feet below the surface, swelling ground squeezed the tunnel. Methane was also met during the Coast Range work."
+invented = "Dutch, Mateo and Finn are fictional. We made up this stretch of tunnel and the timing of the lamp's warnings."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}

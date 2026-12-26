@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="JobSheet" format=3]
+
+[ext_resource type="Script" path="res://resources/event_choice.gd" id="1_noha1"]
+[ext_resource type="Script" path="res://resources/story/job_sheet.gd" id="2_mibai"]
+
+[sub_resource type="Resource" id="outcome_poor"]
+script = ExtResource("1_noha1")
+outcome_text = "Dutch: We tripped over each other all month. Everyone's worn out, and the rock hardly noticed."
+crew_wellbeing_delta = -1
+time_delta_seasons = 1
+
+[sub_resource type="Resource" id="outcome_fair"]
+script = ExtResource("1_noha1")
+outcome_text = "Mateo: Drill, blast, muck, track. We kept it moving, and the footage is honest."
+
+[sub_resource type="Resource" id="outcome_strong"]
+script = ExtResource("1_noha1")
+outcome_text = "Finn: Like clockwork! Muck out, track down, drills up. I never had time to lean on my shovel."
+public_support_delta = 1
+water_readiness_delta = 1
+
+[resource]
+script = ExtResource("2_mibai")
+job_id = &"record_month"
+title = "The 803-Foot Month"
+place = "Foothill Tunnel"
+date_label = "1926"
+task = "Keep the drilling, blasting, mucking and track-laying in step as the pace picks up."
+controls = "Not built yet: the crew will handle this one."
+real = "City crews and contractors really did compete for tunneling progress. Earlier in 1926, one month's work had already reached 781 feet."
+invented = "Dutch, Mateo and Finn are fictional. We made up this shift and the beat it keeps."
+outcomes = {
+&"fair": SubResource("outcome_fair"),
+&"poor": SubResource("outcome_poor"),
+&"strong": SubResource("outcome_strong")
+}
