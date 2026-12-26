@@ -18,10 +18,12 @@ campaign broken up by Oregon-Trail-style minigames, playable in one sitting.
    committed; the editor will import everything on first open).
 2. The two autoload singletons (`GameState`, `EventManager`) are registered in
    `project.godot`.
-3. **Read `docs/ROADMAP.md` first** — it is the entry point for any human or AI
-   agent working here, and describes the worker/reviewer implementation
-   workflow.
-4. Read `docs/technical_design.md` for the full architecture, and
+3. Run the project to open the title screen. Start the campaign or play a
+   standalone shift of The Heading. The route map lets you choose a construction
+   front; the decision bar also provides the same selection.
+4. **Read `docs/ROADMAP.md` first** before changing the game. It records the
+   current implementation and open design work.
+5. Read `docs/technical_design.md` for the full architecture, and
    `docs/Hetchy Trail Historical Game Mapping.pdf` for the historical research
    the campaign data is built from.
 
@@ -42,6 +44,6 @@ own licence alongside it. See the scope note at the bottom of
 - `resources/` - custom Resource classes (EventCard, EventChoice, RouteSegment)
 - `data/events/` - the encounter deck, one `.tres` per historical event
 - `data/segments/` - the six construction divisions of the route
-- `scenes/` - main, journey, map, and UI scenes (in progress)
+- `scenes/` - title and end flow, journey, route map, UI, and The Heading
 - `assets/art/archival/` - SFPUC archival photographs, with credits
 - `docs/` - design documents and historical research

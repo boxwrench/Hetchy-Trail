@@ -2,8 +2,8 @@
 
 > **Agents: this document describes the system as built.** If it contradicts
 > the code, the code is right and this file is a bug — report it rather than
-> changing code to match. Last reconciled against the tree: 2026-07-27,
-> P1.5 Task 2.
+> changing code to match. Scene inventory reconciled against the tree:
+> 2026-09-23.
 
 A 2D historical resource-management journey for Godot 4.7: build the 167-mile
 Hetch Hetchy aqueduct from the Sierra Nevada to San Francisco (1914–1934),
@@ -97,7 +97,7 @@ model: card deltas run roughly −3…+3 (1 minor, 2 substantial, 3 severe).
 | Public Support | `public_support` | 0–10, starts 6 | Voter confidence and willingness to approve bonds | Bond and outreach actions, card effects |
 | Water Readiness | `water_readiness` | 0 → ~30 target | **System readiness and future capacity — not delivered water.** Completed structures raise it; nothing is delivered until the system is connected. | Card effects only |
 | Crew Wellbeing | `crew_wellbeing` | 0–10, starts 7 | Safety, fatigue, housing, morale, retention | Work pace drift, camp action, card effects |
-| Time/Phase | `turn` / `phase` | 1914 onward | One turn = one construction phase. `GameState.turn` counts player decisions against `TURNS_TOTAL` (24). `GameState.phase` counts calendar time. `current_year()` derives the year from `phase` and `CALENDAR_PHASES` (30). Seasons are narrative framing in card prose only; the game does not simulate weather. | `advance_turn()` and card `time_delta_seasons` |
+| Time/Phase | `turn` / `phase` | 1914 onward | One turn = one construction phase. `GameState.turn` counts player decisions against `TURNS_TOTAL` (24). `GameState.phase` counts calendar time. `current_year()` derives the year from `phase` and `CALENDAR_PHASES` (32). Seasons are narrative framing in card prose only; the game does not simulate weather. | `advance_turn()` and card `time_delta_seasons` |
 
 Progress (`miles_built`, 0–167) is the sixth owned value but not a player
 meter: it moves only inside `_build_miles()` (pace × segment modifier × crew
@@ -272,28 +272,29 @@ is presentation data, not a system.
 
 ### Scenes
 
-HUD, DecisionPanel, EventPanel and Journey exist. The route map, title screen and
-end screen do not.
+HUD, DecisionPanel, EventPanel, Journey, the route map, and title and end screens
+exist. The Heading is the first completed minigame.
 
-- **Main** (`scenes/main/`) — root `Node`, swaps title / journey / end
-  screens; listens to `game_ended`; new game = `GameState.new_game()` +
-  `EventManager.reset()`.
-- **Journey** (`scenes/journey/`) — `Node2D` turn conductor running
+- **Main** (`scenes/main/`) — root `Control`, swaps title / journey / end
+  screens and launches The Heading standalone; listens to `game_ended`;
+  new game = `GameState.new_game()` + `EventManager.reset()`.
+- **Journey** (`scenes/journey/`) — `Node` turn conductor running
   DECIDE → RESOLVE → EVENT → CHECK; the only caller of `advance_turn()` and
   `try_draw_queue()`.
-- **Map** (`scenes/map/`) — `Node2D` drawing the six divisions as a route
-  line; each segment lights when its `completion_flag` is granted (listens to
-  `flag_granted`), with a subtle front marker driven by `miles_changed`. The
-  full line "flows" on `is_system_connected()`.
+- **Map** (`scenes/map/`) — a schematic `Control` with six selectable workfronts,
+  named real places and explicitly rounded game miles; it is not to scale.
+  Progress bars follow `front_progress`; a division is marked linked only when its
+  `completion_flag` is granted. Its selection signal updates DecisionPanel,
+  which remains the source of the next turn's front input.
 - **HUD** (`scenes/ui/hud.tscn`) — `CanvasLayer` with five readouts (readiness
   displayed as `n / 30` with a "not yet delivered" treatment until
   connection), year, and miles.
-- **DecisionPanel** (`scenes/ui/`) — pace selector + three action buttons;
-  emits `decisions_confirmed(pace, action)`; disables unaffordable actions by
-  reading GameState.
+- **DecisionPanel** (`scenes/ui/`) — front and pace selectors plus an optional
+  action selector; emits `decisions_confirmed(pace, action, front)`; disables
+  unaffordable actions by reading GameState.
 - **EventPanel** (`scenes/ui/`) — letterpress-style card: title, card art (resolved
   by convention via `load_art()`), description, choice buttons, and the expandable
-  "What really happened" section (`historical_fact` + notes).
+  "What really happened" reveal (`historical_fact` + notes).
 
 ---
 
@@ -315,7 +316,7 @@ Hetchy-Trail/
 │   ├── events/                    # 26 encounter cards (15 fixed spine, 6 texture, 5 hazards)
 │   └── segments/                  # the six divisions, 01–06
 ├── scenes/
-│   ├── main/  journey/  map/  ui/ # journey + ui built; main and map are not
+│   ├── main/  journey/  map/  minigames/  ui/
 ├── assets/
 │   ├── art/
 │   │   └── archival/CREDITS.md    # SFPUC images + mandatory credit rows
@@ -328,16 +329,11 @@ Hetchy-Trail/
 
 ## VIII. Assumptions and Open Items
 
-- **Assumption:** Godot 4.7 keeps 4.x autoload, typed-array, and custom
-  `Resource` semantics (stable core APIs).
-- **Assumption:** the hand-written `.tres` files match Godot's text-resource
-  serialization (notably `Array[StringName]([...])` and
-  `Array[ExtResource(...)]([...])` for typed arrays). No Godot binary was
-  available to validate; verify on first editor open — if the editor reports
-  parse errors, the fix is a single mechanical find/replace across the deck,
-  and re-saving any file in the Inspector normalizes it.
+- Godot 4.7.2 imported the project and passed the smoke, simulation, layout,
+  minigame, docs, and main-flow harnesses on 2026-09-23.
 - Balance constants (build rates, start values, `event_chance`, action costs)
   are first-pass numbers chosen so a steady game lands near 1934; expect to
   tune after the first playable loop.
-- Next build steps, in order: Journey scene with placeholder UI → HUD →
-  EventPanel with the teaching layer → Map → Main/menu/end screens.
+- Next build work: remaining minigame slots after their historical/design
+  questions are settled, visual review of the framing screens, art, and release
+  packaging.

@@ -381,10 +381,9 @@ wet ground, so band 5 holds too.
 
 **Still genuinely open:**
 
-- **The arcade entry point.** The default config is decided (finding 5) but
-  `scenes/main/` holds only a `.gitkeep` and `run/main_scene` is `journey.tscn`,
-  so there is no title screen for it to live on. Needs a Main scene, not more
-  minigame work.
+- ~~The arcade entry point.~~ **Built 2026-09-23.** The title screen launches
+  the Heading with the recorded default config; Main presents the result and
+  replay action without changing campaign state.
 - **The survey.** Slot 2 is blocked on historian question H6. Until it exists no
   survey relief is applied, so an unsurveyed STEADY shift opens at S₀ **3**, not
   the **1** every table in this file quotes — those are the *surveyed* figures.

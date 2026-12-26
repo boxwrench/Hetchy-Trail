@@ -23,14 +23,17 @@ consequences govern design decisions:
 Architecture and data model are documented in
 [technical_design.md](technical_design.md).
 
-## Current state (2026-07-27)
+## Current state (2026-09-23)
 
 Built and committed: both autoload singletons, the full data model, 26 event
 cards (15 fixed spine + 6 texture + 5 hazards), 6 route segments, the pace-risk
 mechanic with its telegraph, HUD, DecisionPanel, EventPanel, the Journey
 conductor, and the smoke/sim/layout harness. The game is playable end to end.
 
-Not built: the route map, title and end screens, minigames, balance pass.
+The title and end screens, replay, a six-front route map, arcade entry for The
+Heading, and a headless main-flow test are now built. The Heading is the only
+finished minigame. Remaining slots, art, release packaging, historian decisions,
+and the balance/content pass remain open.
 
 > **Ledger note.** The checkboxes in the two completed plan files
 > ([playable-core](plans/2026-07-05-playable-core.md),
@@ -168,12 +171,15 @@ so a rotted cross-reference is a real defect, not cosmetic.
 ```bash
 godot --headless res://tools/minigame_check.tscn
 godot --headless res://tools/minigame_sim.tscn
+godot --headless res://tools/main_flow_test.tscn
 ```
 
 `minigame_check` validates the module contract's wiring: every binding names a
 real card, every tier maps to a choice that card actually authors, and every
 registered scene exists. `minigame_sim` drives The Heading headlessly and
-asserts its five acceptance bands.
+asserts its five acceptance bands. `main_flow_test` checks the title entries,
+map-to-decision selection, the Heading-to-authored-consequence handoff, win and
+loss screens, replay reset, and standalone Heading.
 
 **`minigame_sim` runs fixed heuristic policies, not the exact-DP optimum.** It
 asserts the bands, never the figures recorded in
@@ -212,10 +218,10 @@ to `docs/` whenever a field, method, or system disappears.
 | P1.5 | Review fixes | End-screen crash + UI end test, design-doc rewrite, reveal-after-choice, validator hardening | Harness + four broken cards rejected by name | **Done** |
 | B | Progression model | Parallel workfronts on paper; Pareto-dominance probe over card choices | A model that makes pace a decision | **Built** — 3 of 4 criteria met; pace now buys schedule |
 | B.1 | Overrun pressure | 1934 becomes a binding milestone; pressure escalates to the existing loss conditions | `balance_probe` — slow and badly-allocated play must start losing | **Built, measured, frozen** — verified by `smoke_test`; unreachable because no card choice trades schedule for safety. Blocked on a content decision, not a tuning pass |
-| P2 | Minigame framework + The Heading | Module contract, The Heading module, band verification | `minigame_check` + `minigame_sim` + harness | **Done, except arcade mode** — contract and module shipped, all five bands pass. Arcade waits on a Main scene (`scenes/main/` is empty); its default config is decided and recorded. The press-your-luck claim was **withdrawn on measurement** — see [01-the-heading.md](superpowers/specs/minigames/01-the-heading.md) finding 4 |
+| P2 | Minigame framework + The Heading | Module contract, The Heading module, arcade entry, band verification | `minigame_check` + `minigame_sim` + `main_flow_test` | **Done** — arcade uses the recorded default config. The press-your-luck claim was **withdrawn on measurement** — see [01-the-heading.md](superpowers/specs/minigames/01-the-heading.md) finding 4 |
 | P3 | The remaining four | Minesweeper, Pipe Dream, loading puzzle, Make the Case set piece | Harness + per-minigame sim | After P2 — but slots 4 and 5 need design work first; see [FOLLOW-UPS.md](FOLLOW-UPS.md) |
-| M2 | The lighting map | Six divisions drawn, lighting as flags land | Harness + visual check | Folded into B — the map is the workfront UI |
-| M3 | Framing screens | Title (with arcade entry), end screen, replay | Harness + manual win/loss | Folded into P2 |
+| M2 | The route map | Six selectable schematic fronts with real place labels, rounded game miles, progress and flag-based linked states | `main_flow_test` + layout harness | **Built** — visual review still needed |
+| M3 | Framing screens | Title (with arcade entry), end screen, replay | `main_flow_test` | **Built** — manual win/loss review still needed |
 | M4 | Content, framing & release | Source traceability, framing layer, archival photos, audio, export preset, licence, CI | Harness + historian sign-off | Last |
 
 **Why B exists and why it sits before P2.** An external review

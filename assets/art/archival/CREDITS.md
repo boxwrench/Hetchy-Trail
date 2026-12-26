@@ -12,6 +12,11 @@ the project in the editor once, or run:
 
     godot --headless --import
 
-| File | Subject | Date | Source / Archive | Rights / Permission |
-|------|---------|------|------------------|---------------------|
-| (none yet) | | | | |
+Record one row per original image. Keep the archive's own identifier and URL,
+the exact permission evidence, and every in-game use. An image in an agency PDF
+does not itself carry reuse permission; “no known restrictions” and
+“royalty-free” do not mean CC0. The software's MIT licence does not cover art.
+
+| File | Subject | Date | Source / archive | source_url | archive_collection_id | licence or permission | licence_url or evidence | downloaded_utc | modifications | in_game_locations |
+|------|---------|------|------------------|------------|-----------------------|-----------------------|-------------------------|----------------|---------------|-------------------|
+| (none yet) | | | | | | | | | | |

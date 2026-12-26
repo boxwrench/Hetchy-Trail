@@ -4,6 +4,7 @@ extends Control
 ## Emits the result; applies nothing itself.
 
 signal decisions_confirmed(pace: int, action: StringName, front: int)
+signal front_selected(index: int)
 
 const ACTIONS: Array[StringName] = [&"none", &"issue_bond", &"outreach", &"improve_camp"]
 const ACTION_LABELS := [
@@ -38,6 +39,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 16)
 	col.add_child(row)
 	front_select = OptionButton.new()
+	front_select.item_selected.connect(func(index: int): front_selected.emit(index))
 	row.add_child(front_select)
 	pace_select = OptionButton.new()
 	for pace_name in ["Rest the crews", "Steady work", "Push the pace"]:
@@ -69,6 +71,13 @@ func set_enabled(on: bool) -> void:
 	pace_select.disabled = not on
 	action_select.disabled = not on
 	front_select.disabled = not on
+
+
+func select_front(index: int) -> void:
+	if index >= 0 and index < front_select.item_count \
+			and not front_select.is_item_disabled(index):
+		front_select.select(index)
+		front_selected.emit(index)
 
 
 func refresh_affordability() -> void:
@@ -126,4 +135,3 @@ func _refresh_fronts() -> void:
 			if not front_select.is_item_disabled(i):
 				front_select.select(i)
 				break
-

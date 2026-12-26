@@ -170,20 +170,19 @@ The financing arc is a teaching point the deck gestures at but never totals up.
 
 ## Project hygiene
 
-### P1 — Provenance schema for archival images
+### P1 — Provenance schema for archival images ✅ RESOLVED 2026-09-23
 
 [CREDITS.md](../assets/art/archival/CREDITS.md) has File / Subject / Date /
 Source / Rights. The research review recommends a fuller row: `source_url`,
 `licence`, `licence_url`, `downloaded_utc`, `modifications`,
 `in_game_locations`, `archive_collection_id`.
 
-**Do this while the table is still empty.** Retrofitting provenance onto images
-already in the tree is the expensive version.
+The empty [CREDITS.md](../assets/art/archival/CREDITS.md) table now has these
+fields before any image was added.
 
-Rights hard-stops worth writing down alongside it, because they are easy to get
-wrong: "no known restrictions" is not CC0; "royalty-free" is not a licence; an
-image inside an agency PDF carries no reuse right; a repository's MIT licence
-never clears its bundled art.
+The credits file also records the rights cautions: "no known restrictions" is
+not CC0; "royalty-free" is not a licence; an image inside an agency PDF carries
+no reuse right; a repository's MIT licence never clears its bundled art.
 
 ### P2 — Display rules for archival photographs
 
