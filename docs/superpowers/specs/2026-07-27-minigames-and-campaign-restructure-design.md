@@ -1,7 +1,10 @@
 # Hetchy Trail — Minigames & Campaign Restructure: Design Spec
 
 **Date:** 2026-07-27
-**Status:** Draft for user review → decomposes into three implementation plans
+**Status:** Approved, now superseded by
+[the six-jobs story design](2026-12-25-six-jobs-story-design.md) (approved
+2026-12-25) for the campaign loop and the five-slot minigame slate. It still
+describes the old campaign, which stays in place until the new story replaces it.
 **Branch context:** `feat/playable-core` (post decision-weight work; supersedes
 the deferred "mini-games on event cards" follow-on noted in
 [the decision-weight spec](2026-07-06-decision-weight-design.md#deferred-follow-ons)).

@@ -23,3 +23,9 @@ Thumbs.db
 
 # Declares itself scratch and "Not committed." in its own header.
 docs/superpowers/specs/minigames/RESEARCH-PROMPTS.md
+
+# Generated pictures, video and editor cache from throwaway tests.
+spikes/**/*.png
+spikes/**/*.mp4
+spikes/**/*.avi
+spikes/**/.godot/

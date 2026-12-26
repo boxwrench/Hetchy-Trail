@@ -1,5 +1,8 @@
 # Plan — Documentation reference check
 
+**Status:** complete, shipped in `55e6a27` (2026-07-28). The boxes below were
+never ticked; do not run this plan again.
+
 **For the worker model.** Every step is explicit. No step requires a design
 decision. If one appears to, stop and report.
 

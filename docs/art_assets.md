@@ -344,12 +344,11 @@ When the SFPUC historian provides images:
    before it ships** — file, subject, date, source/archive, and rights. This is a
    hard rule already baked into the repo.
 
-   **Before the first image lands, settle the wider row** — `source_url`,
-   `licence`, `licence_url`, `downloaded_utc`, `modifications`,
-   `in_game_locations`, `archive_collection_id` ([FOLLOW-UPS.md](FOLLOW-UPS.md)
-   P1). The table is still empty, which is the only cheap moment to widen it;
-   retrofitting provenance onto images already in the tree is the expensive
-   version. Four rights traps worth knowing while you collect: **"no known
+   The table already has the wider row — `source_url`, `archive_collection_id`,
+   licence or permission, licence URL or evidence, `downloaded_utc`,
+   `modifications`, `in_game_locations` ([FOLLOW-UPS.md](FOLLOW-UPS.md) P1).
+   Fill every column as each image lands; retrofitting provenance onto images
+   already in the tree is the expensive version. Four rights traps worth knowing while you collect: **"no known
    restrictions" is not CC0**, **"royalty-free" is not a licence**, **an image
    inside an agency PDF carries no reuse right**, and **a repository's MIT
    licence never clears its bundled art.**

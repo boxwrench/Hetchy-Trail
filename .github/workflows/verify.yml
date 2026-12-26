@@ -1,6 +1,6 @@
 name: Verify
 
-# The same four checks the worker/reviewer loop runs by hand, on every push.
+# The same checks the worker/reviewer loop runs by hand, on every push.
 # See docs/ROADMAP.md -- a failing harness is never committed.
 
 on:
@@ -62,6 +62,18 @@ jobs:
 
       - name: Layout
         run: godot --headless res://tools/layout_test.tscn
+
+      - name: Documentation links
+        run: godot --headless res://tools/docs_check.tscn
+
+      - name: Minigame contract
+        run: godot --headless res://tools/minigame_check.tscn
+
+      - name: Minigame simulation
+        run: godot --headless res://tools/minigame_sim.tscn
+
+      - name: Main flow
+        run: godot --headless res://tools/main_flow_test.tscn
 
       # The content pipeline must be idempotent: rebuilding the .tres files from
       # the Markdown that generated them has to produce byte-identical output.

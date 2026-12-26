@@ -1,6 +1,7 @@
 # Plan — Late-Viability Probe
 
-**Status:** written, not implemented. Awaiting review before any code changes.
+**Status:** complete, 2026-07-28. No policy qualified: late-but-viable play is
+unreachable. See [the outcome](#reviewer-verification-and-outcome) below.
 
 ## The question
 

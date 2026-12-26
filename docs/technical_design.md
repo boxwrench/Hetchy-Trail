@@ -66,9 +66,10 @@ objective is to connect all independently built sections into one continuous
 gravity system, historically achieved on October 24, 1934.
 
 The 0–167 mile alignment is **game-design stationing** (rounded component
-lengths), not survey stations. `miles_built` represents the overall
-construction front and paces card availability; the completion flags — not the
-mile counter — decide when the system works.
+lengths), not survey stations. `miles_built` is a length-weighted sum of
+progress on the six fronts. It does not pace cards: each card belongs to one
+front and waits on that front's progress and its required flags. The completion
+flags — not the mile counter — decide when the system works.
 
 ### The six divisions (`data/segments/*.tres`)
 
@@ -93,15 +94,17 @@ model: card deltas run roughly −3…+3 (1 minor, 2 substantial, 3 severe).
 
 | Metric | Field | Scale | Meaning | Modified by |
 |---|---|---|---|---|
-| Funds/Bonds | `funds` | int, starts 30, no cap | Cash, bond authority, contracts, land, equipment | `PHASE_OVERHEAD` charged every phase, bond/outreach/camp actions, card effects. `issue_bond` is capped at `MAX_BOND_ISSUES` (2) at `BOND_FUNDS_GAIN` (20). `outreach` and `improve_camp` escalate via `action_cost()`. |
+| Funds/Bonds | `funds` | int, starts 30, no cap | Cash, bond authority, contracts, land, equipment | `PHASE_OVERHEAD` charged every phase, bond/outreach/camp actions, card effects. `issue_bond` is capped at `MAX_BOND_ISSUES` (2) at `BOND_FUNDS_GAIN` (18). `outreach` and `improve_camp` escalate via `action_cost()`. |
 | Public Support | `public_support` | 0–10, starts 6 | Voter confidence and willingness to approve bonds | Bond and outreach actions, card effects |
 | Water Readiness | `water_readiness` | 0 → ~30 target | **System readiness and future capacity — not delivered water.** Completed structures raise it; nothing is delivered until the system is connected. | Card effects only |
 | Crew Wellbeing | `crew_wellbeing` | 0–10, starts 7 | Safety, fatigue, housing, morale, retention | Work pace drift, camp action, card effects |
 | Time/Phase | `turn` / `phase` | 1914 onward | One turn = one construction phase. `GameState.turn` counts player decisions against `TURNS_TOTAL` (24). `GameState.phase` counts calendar time. `current_year()` derives the year from `phase` and `CALENDAR_PHASES` (32). Seasons are narrative framing in card prose only; the game does not simulate weather. | `advance_turn()` and card `time_delta_seasons` |
 
 Progress (`miles_built`, 0–167) is the sixth owned value but not a player
-meter: it moves only inside `_build_miles()` (pace × segment modifier × crew
-factor; Sierra divisions build at `NO_RAILROAD_FACTOR` until `railroad_operational` — division-scoped, not calendar-scoped).
+meter: `_work_front()` advances the chosen front's `front_progress` (pace ×
+segment modifier × crew factor; divisions 2 and 3 build at `NO_RAILROAD_FACTOR`
+until `railroad_operational` — division-scoped, not calendar-scoped), and
+`_recompute_miles()` derives the miles from all six fronts.
 
 ### The water model and the completion rule
 
@@ -143,7 +146,7 @@ summary.
 
 One turn = one construction phase, starting 1914. `GameState.turn` counts player
 decisions against `TURNS_TOTAL` (24). `GameState.phase` counts calendar time.
-`current_year()` derives the year from `phase` and `CALENDAR_PHASES` (30). The
+`current_year()` derives the year from `phase` and `CALENDAR_PHASES` (32). The
 win screen grades the finish against 1934 (`completion_grade()`: ahead of /
 matched / behind history). Hard loss only at 1940 — a warm grade beats a harsh
 clock in a teaching game.
@@ -151,15 +154,17 @@ clock in a teaching game.
 Each turn, Journey runs four phases:
 
 1. **DECIDE** — the player sets a work pace (Rest / Steady / Pushed) and may
-   take one action: issue a bond (capped at `MAX_BOND_ISSUES` = 2, +20 funds, -1 support),
+   take one action: issue a bond (capped at `MAX_BOND_ISSUES` = 2, +18 funds, -1 support),
    community outreach, or improve the camps (costs escalate via `action_cost()`).
 2. **RESOLVE** — `GameState.advance_turn()`: miles build, crew drifts with
    pace, `PHASE_OVERHEAD` charged every phase (plus a surcharge if the pumped Coast
    Range alternative was chosen), the calendar advances.
 3. **EVENT** — `EventManager.try_draw_queue() -> Array[EventCard]`. Returns 0–2
-   cards, hazard first. The pace-risk roll runs **every** turn. Fixed cards due
-   this turn fire in order; otherwise a weighted random draw may occur. The player
-   picks a choice; `resolve_choice()` applies it through `GameState.apply_choice()`.
+   cards, hazard first. The pace-risk roll runs **every** turn. The first fixed
+   card due on the worked front fires; otherwise a weighted random draw may occur.
+   The player picks a choice; `resolve_choice()` applies it through
+   `GameState.apply_choice()`. After a fixed card resolves, `try_draw_followup()`
+   may add a second one from the same front (`MAX_FIXED_PER_TURN` = 2).
 4. **CHECK** — end conditions, then the next turn.
 
 Card time effects: positive `time_delta_seasons` advances the calendar with
@@ -178,16 +183,17 @@ moves on). Each maps to exactly one meter.
 
 ### Two draw modes
 
-- **Fixed cards** are the campaign spine — 15 of the 26 cards. As soon as a
-  fixed card's mile and flag conditions are met, it fires automatically (one
-  card per turn), in filename order. The brief is explicit that Mitchell Shaft
+- **Fixed cards** are the campaign spine — 15 of the 26 cards. When a
+  fixed card's front is being worked, has progressed far enough, and the card's
+  required flags are granted, it fires automatically (up to two fixed cards per
+  turn), in filename order. The brief is explicit that Mitchell Shaft
   must be a fixed historical event, never a random draw or a preventable
   player failure; the same mechanism guarantees every division-completion
   card appears.
 - **Weighted cards** are texture: railroad, excursions, Sierra snows, Red
   Mountain Bar, the San Joaquin river crossing, Crane Ridge. Each turn without
   a due fixed card, there is an `event_chance` (0.6) roll for one weighted
-  draw among available, undrawn cards.
+  draw among the worked front's available, undrawn cards.
 
 Every card fires once, except when a resolved choice sets `repeat_card` — used
 by the failed Coast Range bond vote, which returns to the deck because the
@@ -234,9 +240,9 @@ is presentation data, not a system.
 - **[Script Purpose]** Owns the five metrics, miles, calendar, and flags.
   Public surface: `advance_turn()`, `take_action(action)`,
   `apply_choice(choice)`, `grant_flag/has_flag`, `is_system_connected()`,
-  `current_segment()`, `completion_grade()`, `new_game()`.
+  `set_front()`, `front_is_open()`, `completion_grade()`, `new_game()`.
 - **[Core Variables]** `funds`, `public_support`, `water_readiness`,
-  `crew_wellbeing`, `miles_built`, `turn`, `phase`, `work_pace`, `flags`,
+  `crew_wellbeing`, `front_progress`, `current_front`, `miles_built`, `turn`, `phase`, `work_pace`, `flags`,
   `segments`. All balance numbers are named tuning constants at the top of the
   file.
 - **[Key Interactions]** Loads `data/segments/`; emits one signal per metric
@@ -249,6 +255,7 @@ is presentation data, not a system.
   resolved choices through GameState.
 - **[Core Variables]** `deck`, `drawn_ids`, `event_chance`.
 - **[Key Interactions]** `try_draw_queue()` called by Journey each EVENT phase;
+  `try_draw_followup()` called after each resolved card;
   emits `event_drawn(card)`; `resolve_choice(card, index)` applies the pick
   and re-arms `repeat_card` choices.
 
@@ -257,8 +264,8 @@ is presentation data, not a system.
   Authored as Markdown in `content/cards/`; `import_cards.gd` generates the `.tres`.
 - **[Script Purpose]** One historical encounter with 1–3 choices and the full
   teaching layer. Choices carry the five deltas, granted flags, and
-  `repeat_card`. `EventCard.is_available(miles, flags)` implements mile gating,
-  expiry, and flag requirements.
+  `repeat_card`. `EventCard.is_available(flags)` checks required and blocking
+  flags only; EventManager applies the front and progress conditions.
 - **[Key Interactions]** Read only by EventManager; effects can only touch the
   five metrics and flags — a structural guard against scope creep.
 
