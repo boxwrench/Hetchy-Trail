@@ -109,6 +109,12 @@ the map's sixth milestone icon, and the end screens.
 
 **Effort: small to answer, and it unblocks a lot.** One question, one photo.
 
+### H7 — Card 21 speaks of a meter the story no longer shows
+
+Card 21's description says to "convert accumulated Water Readiness into delivered
+water". The six-jobs story never shows that meter, so the line reads oddly there.
+The old campaign still needs it. Reword when the old campaign is deleted.
+
 ### H6 — Three questions that block two minigame slots
 
 Slot-specific design lives in [specs/minigames/](superpowers/specs/minigames/),

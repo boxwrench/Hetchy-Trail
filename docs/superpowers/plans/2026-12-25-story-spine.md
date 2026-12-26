@@ -1,6 +1,6 @@
 # Story Spine Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** The whole six-job story plays from title to roll call in the poster style, with every job standing in as "Let the crew handle it", and the repo tidied.
 
@@ -39,12 +39,12 @@
 
 **Files:** Modify `.github/workflows/verify.yml`, `.gitignore`, `docs/technical_design.md`, `docs/art_assets.md`, `docs/superpowers/plans/2026-07-28-late-viability-probe.md`, `docs/superpowers/plans/2026-07-28-docs-reference-check.md`, `docs/superpowers/specs/2026-07-27-minigames-and-campaign-restructure-design.md`. Create the four missing `.uid` files (`tools/minigame_sim`, `tools/main_flow_test`, `tools/docs_check`, `scenes/minigames/the_heading/the_heading`).
 
-- [ ] Add `docs_check`, `minigame_check`, `minigame_sim`, `main_flow_test` steps to CI after Layout, and correct its "same four checks" comment.
-- [ ] Ignore `spikes/**/*.png`, `*.mp4`, `*.avi` and `spikes/**/.godot/`.
-- [ ] Correct `technical_design.md` against the code: `CALENDAR_PHASES` 32, `BOND_FUNDS_GAIN` 18, no `_build_miles()` or `current_segment()`, availability by front and flags, up to two fixed cards a turn. Confirm each in `autoload/` first.
-- [ ] Correct the stale statuses in the other four docs (probe complete; docs check shipped in `55e6a27`; restructure approved, and now superseded by the six-jobs spec; credits table already widened).
-- [ ] Run all eight harnesses. Expected: SMOKE 354, SIM matched_history, LAYOUT 265, DOCS PASS, MINIGAME 17, MINIGAME SIM 7, MAIN FLOW 22.
-- [ ] Commit `chore: run every check in CI, correct stale docs`.
+- [x] Add `docs_check`, `minigame_check`, `minigame_sim`, `main_flow_test` steps to CI after Layout, and correct its "same four checks" comment.
+- [x] Ignore `spikes/**/*.png`, `*.mp4`, `*.avi` and `spikes/**/.godot/`.
+- [x] Correct `technical_design.md` against the code: `CALENDAR_PHASES` 32, `BOND_FUNDS_GAIN` 18, no `_build_miles()` or `current_segment()`, availability by front and flags, up to two fixed cards a turn. Confirm each in `autoload/` first.
+- [x] Correct the stale statuses in the other four docs (probe complete; docs check shipped in `55e6a27`; restructure approved, and now superseded by the six-jobs spec; credits table already widened).
+- [x] Run all eight harnesses. Expected: SMOKE 354, SIM matched_history, LAYOUT 265, DOCS PASS, MINIGAME 17, MINIGAME SIM 7, MAIN FLOW 22.
+- [x] Commit `chore: run every check in CI, correct stale docs`.
 
 ### Task 2: Story state
 
@@ -67,9 +67,9 @@ func ending() -> StringName          # strong 2, fair 1, poor 0: >= 9 proud, >= 
 ```
 `MinigameResult` gains `@export var mishaps: Array[StringName] = []`; `make()` keeps its signature. Update its doc comment: names only, never numbers.
 
-- [ ] Write failing checks: `apply` with -5 funds twelve times leaves 0 and keeps accepting; support and crew stop at 0 and 10; six fairs end `steady`, six strongs `proud`, six poors `hard_won`; a mishap that lays up Finn sets `laid_up`, and the next `finish_job` without one clears it; two such mishaps in one job lay up only the first.
-- [ ] Implement. `finish_job` applies the tier outcome, then each known mishap once, then sets `laid_up` and `tiers`. An unknown mishap is reported with `push_error` and ignored.
-- [ ] `story_check` prints `STORY PASS (N checks)` and exits 0. Commit `feat: story state`.
+- [x] Write failing checks: `apply` with -5 funds twelve times leaves 0 and keeps accepting; support and crew stop at 0 and 10; six fairs end `steady`, six strongs `proud`, six poors `hard_won`; a mishap that lays up Finn sets `laid_up`, and the next `finish_job` without one clears it; two such mishaps in one job lay up only the first.
+- [x] Implement. `finish_job` applies the tier outcome, then each known mishap once, then sets `laid_up` and `tiers`. An unknown mishap is reported with `push_error` and ignored.
+- [x] `story_check` prints `STORY PASS (N checks)` and exits 0. Commit `feat: story state`.
 
 ### Task 3: Job sheets
 
@@ -94,9 +94,9 @@ File format follows the cards: frontmatter (`job_id`, `title`, `place`, `date_la
 
 Effect sizes: strong +1 readiness and at most +1 one other; fair 0; poor at most -1 on two metrics; mishap at most -1 on one. Job 1 has mishap `hit_rockslide` (lays up finn); Job 2 `caught_by_blast` (dutch), `roof_fall` (mateo); Job 5 lays up nobody.
 
-- [ ] Write `import_jobs` to fail with file and line, writing nothing, on: missing section, unknown key, effect outside the sizes above, unknown crew id, any `lays_up` in Job 5, or not exactly six jobs.
-- [ ] Write the six files. Only claim as Real what a card or `docs/SOURCES.md` already states, and name the source in the text of the `## Real` section only where a card does. Jobs 3-6 are placeholders in content too: keep them short.
-- [ ] Import twice: `JOBS OK: built 6`, byte-identical. Commit `feat: job sheets`.
+- [x] Write `import_jobs` to fail with file and line, writing nothing, on: missing section, unknown key, effect outside the sizes above, unknown crew id, any `lays_up` in Job 5, or not exactly six jobs.
+- [x] Write the six files. Only claim as Real what a card or `docs/SOURCES.md` already states, and name the source in the text of the `## Real` section only where a card does. Jobs 3-6 are placeholders in content too: keep them short.
+- [x] Import twice: `JOBS OK: built 6`, byte-identical. Commit `feat: job sheets`.
 
 ### Task 4: Poster kit
 
@@ -115,9 +115,9 @@ var scenes: PosterScenes             # draw(id: StringName) and IDS: Array[Strin
 ```
 Scene ids: `title sierra headings foothills valley coast bay memorial vote finale idle`. `age` is 0.0 (1914) to 1.0 (1934): greys Dutch and Mateo; Finn gains a moustache and a heavier jaw.
 
-- [ ] Check: every id in `IDS` draws one frame with no error, `portrait` at ages 0, 0.5, 1 for all three crew. Expected `POSTER PASS`.
-- [ ] Save a contact sheet of all scenes to the scratch folder and compare with the spike by eye.
-- [ ] Commit `feat: poster drawing kit`.
+- [x] Check: every id in `IDS` draws one frame with no error, `portrait` at ages 0, 0.5, 1 for all three crew. Expected `POSTER PASS`.
+- [x] Save a contact sheet of all scenes to the scratch folder and compare with the spike by eye.
+- [x] Commit `feat: poster drawing kit`.
 
 ### Task 5: The story
 
@@ -138,13 +138,13 @@ Order, exactly:
 
 Job params: `stores`, `shift`, `pace` (0-2), `out` (crew id), plus `EFFECTS`: 01/0 `bonus_seconds 15`; 06/0 `bonus_seconds -30, extra_timber 2`; 20/1 `stores 0`; 09/1 `pace` one lower, not below 0; 11/0 `target record`, 11/1 `target steady`; 16/0 `support gunite`, 16/1 `support timber`.
 
-Rules: a split card applies nothing until its `after`; `after 11` shows the kept job's crew line instead of the card's outcome text, then the fact headed "What really happened". A job runs map, order sheet, module, result; nothing reaches `StoryState` until "Carry on". Every job uses `crew_handles_it`, which returns `fair` with no mishaps after a short animated scene.
+Rules: a split card applies nothing until its `after`; `after 11` shows only the fact (the result page has just given the crew's line), headed "What really happened". A job runs map, order sheet, module, result; nothing reaches `StoryState` until "Carry on". Every job uses `crew_handles_it`, which returns `fair` with no mishaps after a short animated scene.
 
-- [ ] Extend `story_check`, failing first: walk all beats headlessly with all-poor, all-fair, all-strong and all-skipped results; each run reaches `roll_call`, tones are hard_won, steady, proud, steady; at every shown card its `required_flags` are held; all eight `SYSTEM_FLAGS` are held at the end; cards 08, 10, 14 and hazards never appear; the memorial changes no metric; choosing index 1 on every choice also finishes; abandoning a poor run then keeping a strong one leaves the same state as strong alone; a second story starts equal to `StoryState.new()`.
-- [ ] Build the runner and screens. SPACE, ENTER or click advances pages; choices take 1, 2 or click only; echoes ignored; 0.25 s guard after each change. ESC asks before leaving.
-- [ ] Extend `layout`-style checks inside `story_check`: for every card and job sheet, measured text height fits its panel at 16 px or larger.
-- [ ] Press real keys through the whole story in a visible run; save one picture per beat; look at every one.
-- [ ] Run all harnesses, including MAIN FLOW. Commit `feat: the story, title to roll call`.
+- [x] Extend `story_check`, failing first: walk all beats headlessly with all-poor, all-fair, all-strong and all-skipped results; each run reaches `roll_call`, tones are hard_won, steady, proud, steady; at every shown card its `required_flags` are held; all eight `SYSTEM_FLAGS` are held at the end; cards 08, 10, 14 and hazards never appear; the memorial changes no metric; choosing index 1 on every choice also finishes; abandoning a poor run then keeping a strong one leaves the same state as strong alone; a second story starts equal to `StoryState.new()`.
+- [x] Build the runner and screens. SPACE, ENTER or click advances pages; choices take 1, 2 or click only; echoes ignored; 0.25 s guard after each change. ESC asks before leaving.
+- [x] Extend `layout`-style checks inside `story_check`: for every card and job sheet, measured text height fits its panel at 16 px or larger.
+- [x] Press real keys through the whole story in a visible run; save one picture per beat; look at every one.
+- [x] Run all harnesses, including MAIN FLOW. Commit `feat: the story, title to roll call`.
 
 ### Task 6: Docs and review
 

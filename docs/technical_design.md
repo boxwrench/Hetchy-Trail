@@ -344,3 +344,23 @@ Hetchy-Trail/
 - Next build work: remaining minigame slots after their historical/design
   questions are settled, visual review of the framing screens, art, and release
   packaging.
+
+---
+
+## Story (the six-jobs redesign)
+
+Runs beside the campaign above and will replace it. It uses the event cards but
+not `GameState` or `EventManager`.
+
+- `resources/story/story_beats.gd` — the story as an ordered list, and what each
+  choice does to the job after it. Change the order here, nowhere else.
+- `resources/story/story_run.gd` — walks the list and books costs. No drawing,
+  no input.
+- `resources/story/story_state.gd` — the five metrics, flags, and the man laid
+  up. Metrics stop at zero; nothing ends the story.
+- `resources/story/job_sheet.gd` — one job's words and consequences, authored in
+  `content/jobs/*.md` and built by `tools/import_jobs`.
+- `scenes/story/story.gd` — shows the right page and passes answers back. To
+  make a job playable, add its script to `PLAYABLE`.
+- `scenes/story/screens/` — one script per kind of page.
+- `scenes/story/art/` — the poster drawing kit. All art is drawn in code.

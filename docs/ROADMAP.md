@@ -44,8 +44,15 @@ and the balance/content pass remain open.
 
 ## Active design
 
-[**Minigames & Campaign Restructure**](superpowers/specs/2026-07-27-minigames-and-campaign-restructure-design.md)
-— the approved design now in force. It supersedes the remaining milestones of
+[**Six Jobs: story redesign**](superpowers/specs/2026-12-25-six-jobs-story-design.md)
+— approved 2026-12-25 and now in force. A fixed story in date order, one crew,
+six hands-on jobs. The [story spine](superpowers/plans/2026-12-25-story-spine.md)
+is built: title to roll call, with the crew handling every job. Jobs come next,
+one at a time. **The old campaign below stays working until its step 4 deletes
+it; add nothing to it.**
+
+[Minigames & Campaign Restructure](superpowers/specs/2026-07-27-minigames-and-campaign-restructure-design.md)
+— the design the old campaign follows, superseded by the above. It superseded the remaining milestones of
 the playable-core plan, because it reshapes the loop those milestones decorate.
 
 It fixes five defects: empty turns, an unbounded bond/outreach loop that
@@ -172,7 +179,15 @@ so a rotted cross-reference is a real defect, not cosmetic.
 godot --headless res://tools/minigame_check.tscn
 godot --headless res://tools/minigame_sim.tscn
 godot --headless res://tools/main_flow_test.tscn
+godot --headless res://tools/story_check.tscn
+godot --headless res://tools/story_walk.tscn
+godot --headless res://tools/poster_check.tscn
 ```
+
+`story_check` plays the story's rules on every tier and choice. `story_walk`
+plays the real screens with real key presses and checks that all text fits; run
+it in a window with `--disable-vsync -- --shots=<dir>` for a picture of every
+page. `poster_check` draws every scene.
 
 `minigame_check` validates the module contract's wiring: every binding names a
 real card, every tier maps to a choice that card actually authors, and every
@@ -245,7 +260,10 @@ content, and art production. Neither should wait on gameplay work.
   call GameState methods.
 - **Minigames never gate progress.** A player who skips every one must still be
   able to finish the campaign.
-- Minigames never read or write `GameState` — config in, result out.
+- Minigames never read or write `GameState` or `StoryState` — config in, result
+  out: score, tier, and the names of mishaps.
+- **People are never a number.** A mishap may leave one fictional man laid up
+  for one job. He is never counted, scored or killed.
 - Every historical deviation is recorded in a card's `assumption_note`.
 - Archival images require a row in `assets/art/archival/CREDITS.md`.
 - **No GPL dependencies.** MIT/Apache/BSD with a credits row, or nothing.
