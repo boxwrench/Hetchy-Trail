@@ -81,7 +81,7 @@ and the historical fact follows as "what really happened".
 | 2 | Choice 01 Cut the First Road | 1914 | Full road: +15 s daylight in Job 1 |
 | 3 | Page 02 Build the Railroad | 1915-17 | |
 | 4 | **Job 1: The Supply Train** (Priest Hill, No. 6) | 1922 | |
-| 5 | Page 05 Find Bedrock, page 04 Power Before Water, choice 03 Bring the Public | to 1923 | Through support only |
+| 5 | Page 04 Power Before Water, page 05 Find Bedrock, choice 03 Bring the Public | to 1923 | Through support only |
 | 6 | Choice 06 Twelve Faces, One Line (*split*) | to 1925 | Every heading: 30 s shorter shift, 2 more timber sets |
 | 7 | **Job 2: The Heading** (Mountain Tunnel) | to 1925 | |
 | 8 | Page 07 Protect the Reservoir | 1925 | |
@@ -205,8 +205,9 @@ removed at the end, after asking.
 - **Story runner** plays the list of beats, which is data, not code.
 - **Job contract** extends today's config-in, result-out one with `mishaps`.
 - **Card and map screens** are display only.
-- **Game state** gains a story mode: metrics stop at zero, no early endings, no
-  fronts or pace.
+- **Story state** is a new small class holding the same five metrics, flags and
+  crew: it stops at zero and has no early endings, fronts or pace. The old
+  `GameState` is left alone and deleted with the old loop in step 4.
 - **Drawing kit** is the poster art, split by subject (people, engine, scenery).
 
 Order, each step playable from title to ending:
