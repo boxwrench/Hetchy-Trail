@@ -93,10 +93,11 @@ the Pickering Lumber Company (Shay No. 6)", El Portal, California. Form No.
 **Status: Verified.** Retrieved and text extracted 2026-07-28; document identity
 and subject confirmed from its own header.
 
-Relevant to the railroad's cargo and motive power. Cited in external research as
-documenting cement trains on Priest Hill and a fuel-oil tank — **those specific
-details have not been read out of the document here** and are marked as pending
-in the claim register.
+Relevant to the railroad's cargo and motive power. Both details cited in external
+research were **read out of the document and confirmed 2026-12-24**: from spring
+1922 the engine worked "on the slow haul of cement trains up the steep grade
+known as 'Priest Hill'", and it carried a fuel-oil tank behind the cab, with a
+separate water tank on the third truck.
 
 ## [SFPL-1932] — May 1932 voter pamphlet
 
