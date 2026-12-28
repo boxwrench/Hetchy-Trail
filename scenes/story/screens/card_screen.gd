@@ -27,7 +27,10 @@ func build() -> void:
 		guard = LONG_GUARD
 		_lay_choices()
 	else:
-		add_button(Rect2(X, foot + 18, W, 50), "CARRY ON", -1)
+		var told: bool = mode == Mode.TELL or not run.beat().get("split", false)
+		add_button(Rect2(X, foot + 18, W - 190 if told else W, 50), "CARRY ON", -1)
+		if told:                     # never before the ending has been told
+			add_record_button(Rect2(X + W - 176, foot + 18, 176, 50))
 		foot += 72
 	panel.size.y = minf(foot + 14, EDGE.size.y + 20) - panel.position.y
 

@@ -90,6 +90,9 @@ jobs:
       - name: Job 2, The Heading
         run: godot --headless res://tools/heading_check.tscn
 
+      - name: The records
+        run: godot --headless res://tools/record_check.tscn
+
       - name: Poster kit
         run: godot --headless res://tools/poster_check.tscn
 
@@ -101,9 +104,10 @@ jobs:
           set -euo pipefail
           godot --headless res://tools/import_cards.tscn
           godot --headless res://tools/import_jobs.tscn
-          if ! git diff --quiet -- data/events data/jobs; then
-            echo "::error::an importer is not idempotent -- rebuilding changed data/events or data/jobs"
-            git --no-pager diff --stat -- data/events data/jobs
+          godot --headless res://tools/import_records.tscn
+          if ! git diff --quiet -- data/events data/jobs data/records; then
+            echo "::error::an importer is not idempotent -- rebuilding changed data/events, data/jobs or data/records"
+            git --no-pager diff --stat -- data/events data/jobs data/records
             exit 1
           fi
           echo "content pipeline is idempotent"

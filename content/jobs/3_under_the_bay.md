@@ -7,7 +7,7 @@ date_label: 1925
 
 ## Task
 
-Lower a section of steel pipe through the muddy water and set it on its joint.
+Lower a length of iron pipe through the muddy water and set it on its joint.
 
 ## Controls
 
@@ -15,11 +15,11 @@ Not built yet: the crew will handle this one.
 
 ## Real
 
-Bay Crossing Pipeline No. 1 was placed in a trench through bay mud, about 75 feet below the water in places. It was completed in 1925.
+The pipe under the bay was cast iron, with a ball-and-socket joint every 12 feet. Cranes on barges lowered it into a dredged trench, and divers saw to the joints. It was completed in 1925.
 
 ## Invented
 
-Dutch, Mateo and Finn are fictional. We made up this barge, this tide and this way of lowering the pipe.
+Dutch, Mateo and Finn are fictional. We made up this barge, this tide and this day's work.
 
 ## Outcome: poor
 

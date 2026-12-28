@@ -8,6 +8,7 @@ const OLD_HEADING := 2
 
 func build() -> void:
 	add_button(Rect2(420, 584, 440, 60), "BEGIN THE STORY", STORY, [KEY_SPACE, KEY_ENTER], 40)
+	add_record_button(Rect2(876, 588, 212, 52), "H  THE RECORDS")
 	add_button(Rect2(420, 656, 212, 38), "Old campaign", OLD_CAMPAIGN, [], 22, true)
 	add_button(Rect2(648, 656, 212, 38), "Old Heading practice", OLD_HEADING, [], 22, true)
 

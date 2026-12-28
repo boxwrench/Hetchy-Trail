@@ -116,6 +116,9 @@ date; the order never claims one thing caused the next unless the card does.
 
 **Before each job** comes the map (where, when) and an order sheet: the task,
 what the city sent you, who is on the crew, real versus invented.
+**The records** (added 2026-12-27 at the owner's request): players can open the
+real documents behind any card or job, and all of them from the title page and
+the roll call.
 **After each job**: a short result in the crew's words, then "Run it again" or
 "Carry on". Only the kept run counts.
 

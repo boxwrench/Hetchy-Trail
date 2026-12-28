@@ -73,6 +73,17 @@ func _show(screen: StoryScreen, on_done: Callable) -> void:
 	add_child(page)
 	page.open(run)
 	page.done.connect(on_done)
+	page.record_wanted.connect(_show_record)
+
+
+## The documents behind this page. At the roll call, all of them.
+func _show_record() -> void:
+	var title := ""
+	if run.card() != null:
+		title = run.card().title
+	elif run.sheet() != null:
+		title = run.sheet().title
+	RecordScreen.over(self, page, run, run.beat().get("id", &""), title)
 
 
 func _next(_answer := -1) -> void:

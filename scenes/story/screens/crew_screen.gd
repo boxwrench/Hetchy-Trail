@@ -19,6 +19,8 @@ var final := false
 func build() -> void:
 	final = run.beat().kind == &"roll_call"
 	add_button(Rect2(450, 640, 380, 54), "BACK TO THE TITLE" if final else "GO TO WORK", -1)
+	if final:
+		add_record_button(Rect2(850, 640, 312, 54), "H  THE RECORDS")
 
 
 func paint() -> void:

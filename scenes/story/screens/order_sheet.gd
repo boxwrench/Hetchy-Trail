@@ -10,6 +10,7 @@ var playable := false
 
 
 func build() -> void:
+	add_record_button(Rect2(1054, 42, 176, 38))
 	if playable:
 		add_button(Rect2(690, 626, 270, 54), "GO TO WORK", PLAY, [KEY_SPACE, KEY_ENTER], 38)
 		add_button(Rect2(976, 626, 254, 54), "C  LET THE CREW HANDLE IT", HAND_OVER, [KEY_C], 24, true)

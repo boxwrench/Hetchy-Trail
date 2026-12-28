@@ -20,15 +20,16 @@ func build() -> void:
 		add_button(Rect2(X + 310, foot, 290, 56), "R  RUN IT AGAIN", AGAIN, [KEY_R], 30, true)
 	else:
 		add_button(Rect2(X + 110, foot, 380, 56), "CARRY ON", CARRY_ON, [KEY_SPACE, KEY_ENTER], 38)
+	add_record_button(Rect2(X + 110, foot + 66, 380, 40), "H  WHAT THE RECORDS SAY")
 
 
 func overflows() -> bool:
-	return _lay(false) > 548.0
+	return _lay(false) > 536.0
 
 
 func paint() -> void:
 	art.scenes.draw(run.beat().scene)
-	art.paper(Rect2(310, 100, 660, _lay(false) + 24 + 56 + 28 - 100))
+	art.paper(Rect2(310, 100, 660, _lay(false) + 24 + 56 + 50 + 24 - 100))
 	art.text(Vector2(310, 206), HEADINGS[result.tier], 88, art.INK, 660, true)
 	art.rect(480, 224, 320, 5, art.RED)
 	_lay(true)

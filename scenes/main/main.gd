@@ -57,6 +57,7 @@ func _show_title() -> void:
 	add_child(title)
 	title.open(null)
 	title.done.connect(_on_title)
+	title.record_wanted.connect(func(): RecordScreen.over(self, title, null))
 
 
 func _on_title(answer: int) -> void:

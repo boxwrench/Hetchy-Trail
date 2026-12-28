@@ -97,3 +97,26 @@ To rebuild the game's data after an edit:
 
 Like the card command, it names the file and line of any mistake, and writes
 nothing until all six files are right.
+
+## Records
+
+`records/` holds one file per real document. Players open them with H on any
+page that tells history, and from the title page. They see what it says, the
+page number, and a link to the document itself.
+
+- **title**, **by**, **year** and **url**: what the document is, who made it and
+  where anyone can read it.
+- **About**: what kind of document it is.
+- **Finding: <id>**: what it says about a card (`event_id`) or job (`job_id`).
+  Give several ids, separated by commas, when it bears on more than one. An
+  optional `page:` line comes first.
+
+Write a finding only from the document itself, never from memory or from another
+summary. When two documents disagree, say so. Every new document also gets an
+entry in [SOURCES.md](../docs/SOURCES.md).
+
+To rebuild the game's data after an edit:
+
+    godot --headless res://tools/import_records.tscn
+
+It stops if any card or job in the story has no record behind it.

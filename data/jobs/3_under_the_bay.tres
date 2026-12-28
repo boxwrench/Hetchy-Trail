@@ -25,10 +25,10 @@ job_id = &"under_the_bay"
 title = "Under the Bay"
 place = "The Bay Crossing"
 date_label = "1925"
-task = "Lower a section of steel pipe through the muddy water and set it on its joint."
+task = "Lower a length of iron pipe through the muddy water and set it on its joint."
 controls = "Not built yet: the crew will handle this one."
-real = "Bay Crossing Pipeline No. 1 was placed in a trench through bay mud, about 75 feet below the water in places. It was completed in 1925."
-invented = "Dutch, Mateo and Finn are fictional. We made up this barge, this tide and this way of lowering the pipe."
+real = "The pipe under the bay was cast iron, with a ball-and-socket joint every 12 feet. Cranes on barges lowered it into a dredged trench, and divers saw to the joints. It was completed in 1925."
+invented = "Dutch, Mateo and Finn are fictional. We made up this barge, this tide and this day's work."
 outcomes = {
 &"fair": SubResource("outcome_fair"),
 &"poor": SubResource("outcome_poor"),

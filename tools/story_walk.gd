@@ -42,8 +42,9 @@ func _ready() -> void:
 	await _playable_job(main)
 	await _real_jobs(main)
 	await _mouse(main)
+	await _records(main)
 	# a script error ends a section early without failing anything
-	_check(finished == ["leave", "job", "real jobs", "mouse"], "every section ran to its end, not only %s" % [finished])
+	_check(finished == ["leave", "job", "real jobs", "mouse", "records"], "every section ran to its end, not only %s" % [finished])
 	for f in failures:
 		print("WALK FAIL: ", f)
 	if failures.is_empty():
@@ -256,7 +257,61 @@ func _mouse(main: Node) -> void:
 	await _settle()
 	await _click(story.page.buttons[1].rect.get_center())
 	_check(story.run.state.picks.get(&"mud_bay_and_bridge_finance") == 1, "a click answers a choice")
+	story.closed.emit()
+	await get_tree().process_frame
 	finished.append("mouse")
+
+
+## H lays the real documents over any page that tells history, and never over
+## one whose ending is still to come.
+func _records(main: Node) -> void:
+	var opened: Array[String] = []
+	RecordScreen.visit = func(url: String): opened.append(url)
+	await _settle()
+	await _read(main, main.get_child(0), "the title")
+	await _press(KEY_SPACE)
+	var story: Story = main.get_child(0)
+	for i in StoryBeats.BEATS.size():
+		var b: Dictionary = StoryBeats.BEATS[i]
+		if not b.kind in [&"page", &"after", &"choice", &"memorial", &"roll_call"]:
+			continue
+		story.run.index = i
+		story._show_beat()
+		if b.kind in [&"choice", &"memorial"] or (b.kind == &"page" and b.get("split", false)):
+			_check(not story.page.buttons.any(func(x): return x.answer == StoryScreen.RECORD), "beat %d keeps the record back" % i)
+		else:
+			await _settle()
+			await _read(story, story.page, "beat %d" % i)
+			_check(story.run.index == i, "reading leaves beat %d where it was" % i)
+	story.run.index = 3
+	story._show_orders()
+	await _settle()
+	await _read(story, story.page, "the orders")
+	story._show_result(MinigameResult.make(&"supply_train", 0, &"fair"), true)
+	await _settle()
+	await _read(story, story.page, "a result")
+	await _press(KEY_H)
+	await _settle()
+	var paper := story.get_child(-1) as RecordScreen
+	await _click(paper.buttons[0].rect.get_center())
+	_check(opened.size() == 1 and opened[0].begins_with("https://"), "a click opens the document")
+	story.closed.emit()
+	await get_tree().process_frame
+	finished.append("records")
+
+
+func _read(parent: Node, page: StoryScreen, what: String) -> void:
+	await _press(KEY_H)
+	var paper := parent.get_child(-1) as RecordScreen
+	_check(paper != null, "H opens the records from %s" % what)
+	if paper == null:
+		return
+	await _settle()
+	await _snap("record_" + what.replace(" ", "_"))
+	await _press(KEY_ESCAPE)
+	await get_tree().process_frame
+	_check(not is_instance_valid(paper) and page.is_inside_tree() and page.can_process(), "ESC goes back to %s" % what)
+	await _settle()
 
 
 func _click(at: Vector2, double := false) -> void:
@@ -292,7 +347,7 @@ func _press(key: int) -> void:
 func _snap(tag: String) -> void:
 	if shots == "":
 		return
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)      # draws even while the window is covered
 	get_viewport().get_texture().get_image().save_png("%s/%03d_%s.png" % [shots, count, tag])
 
 

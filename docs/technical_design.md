@@ -360,6 +360,11 @@ not `GameState` or `EventManager`.
   up. Metrics stop at zero; nothing ends the story.
 - `resources/story/job_sheet.gd` — one job's words and consequences, authored in
   `content/jobs/*.md` and built by `tools/import_jobs`.
+- `resources/story/record_sheet.gd` — one real document and what it says about
+  each card and job, authored in `content/records/`. `record_screen.gd` lays it
+  over any page that has already told its history (H), never before a choice or
+  a split card's ending, and never over the memorial. A card or job with no
+  record stops the build.
 - `scenes/story/story.gd` — shows the right page and passes answers back. To
   make a job playable, extend `JobScreen` and add its `preload` to `PLAYABLE`.
 - `scenes/story/jobs/` — one folder per job: a rules class with no drawing or

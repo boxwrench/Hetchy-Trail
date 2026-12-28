@@ -2,6 +2,10 @@
 
 Public, citable sources for the historical claims in `content/cards/`.
 
+**Players can read these too.** The ones marked Verified are in
+`content/records/`, which the game shows as "The Records". Add a new source in
+both places.
+
 Every card's `## Source note` cites a key from this file. Before this register
 existed, all 26 cards cited only `docs/Hetchy Trail Historical Game Mapping.pdf`
 — an internal working brief with no public locator. That was adequate for
@@ -99,6 +103,24 @@ research were **read out of the document and confirmed 2026-12-24**: from spring
 known as 'Priest Hill'", and it carried a fuel-oil tank behind the cab, with a
 separate water tank on the third truck.
 
+## [HAER-CA-366] — the bay crossing
+
+Historic American Engineering Record, *Bay Crossing Reach of the Bay Division
+Pipelines Nos. 1 and 2 (Hetch Hetchy Aqueduct)*, HAER No. CA-366. Kirk Ranzetta,
+Leesa Gratreak and Patience Stuart, URS Corporation. The document gives no
+publication date; its photographs are from October 2013 and the file from 2014.
+
+<https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca4100/ca4114/data/ca4114data.pdf>
+
+**Status: Verified.** Retrieved and text extracted 2026-12-27. Printed p. 12:
+cast iron, 42 inches inside, 2 inches thick, ball-and-socket joints every 12
+feet, nearly 70 feet down. P. 20: lowered at Newark Slough by winches turned
+together, February 1925. P. 21: dredged route, barged cranes, deep-water divers.
+
+**It differs from [SFPUC-2005]**, pp. 40-41, which gives 60 inches and 75 feet
+for the pipeline at Newark Slough and Dumbarton Strait. The game shows players
+both. The historian may want to say which should lead.
+
 ## [SFPL-1932] — May 1932 voter pamphlet
 
 San Francisco Public Library, San Francisco voter information pamphlet for the
@@ -140,12 +162,12 @@ citation change.
 
 Claims currently in the deck that this register does **not** yet support:
 
-1. **Card 01** — Canyon Ranch sawmill opening July 1915 and the 4.5-mile
-   distance to the dam site. [SFPUC-2005] p. 32 confirms the sawmill and its
-   move to Hog Ranch, but not the opening date or the distance.
-2. **Card 17** — the date 17 July 1931 for the Mitchell Shaft explosion.
-   [SFPUC-2005] confirms twelve lives lost; the exact date is not in the text
-   read here.
+1. **Card 01** — Canyon Ranch sawmill opening in **July** 1915. [SFPUC-2005]
+   p. 32 confirms the 4.5-mile distance and that it sawed from 1915 through
+   1918, but not the month.
+2. **Card 17** — *closed 2026-12-27.* [SFPUC-2005] p. 39 gives July 17, 1931
+   for the Mitchell Shaft explosion. The card's own source note still says a
+   detail is missing; the historian can remove that.
 3. **Card 19** — "February 1934" for Alameda Creek Siphon No. 1. The
    publication's chronology table appears to give a day as well, but the table
    is multi-column and extracted with its year column displaced, so no date
@@ -159,5 +181,5 @@ Claims currently in the deck that this register does **not** yet support:
    `funds` cost should be reconsidered is a design question for the historian's
    answer to feed.
 
-Items 1–4 are citation gaps: the claim may well be correct and simply needs its
+Items 1, 3 and 4 are citation gaps: the claim may well be correct and simply needs its
 page. Item 5 is a possible content change.

@@ -5,10 +5,13 @@ extends Control
 
 ## -1 when there was nothing to choose.
 signal done(answer: int)
+## The player asked for the real documents. The page stays as it is.
+signal record_wanted
 
 const FADE := 0.25
 const GUARD := 0.35                  # ignore presses carried over from the last page
 const LONG_GUARD := 0.8              # where a stray press would cost the player something
+const RECORD := -100                 # a button that opens the records
 const SMALLEST := 16                 # px at 1280x720
 
 var art := Poster.new()
@@ -74,12 +77,20 @@ func add_button(rect: Rect2, label: String, answer: int, keys: Array = [KEY_SPAC
 	buttons.append({"rect": rect, "label": label, "answer": answer, "size": label_size, "keys": keys, "quiet": quiet})
 
 
+## The way to the real documents, the same on every page that tells history.
+func add_record_button(rect: Rect2, label := "H  THE RECORD") -> void:
+	add_button(rect, label, RECORD, [KEY_H], 24, true)
+
+
 func has_button(label: String) -> bool:
 	return buttons.any(func(b): return b.label == label)
 
 
 func answer_with(answer: int) -> void:
 	if answered or awake < guard:
+		return
+	if answer == RECORD:
+		record_wanted.emit()
 		return
 	answered = true
 	done.emit(answer)
