@@ -48,7 +48,7 @@ and the balance/content pass remain open.
 — approved 2026-12-25 and now in force. A fixed story in date order, one crew,
 six hands-on jobs. The [story spine](superpowers/plans/2026-12-25-story-spine.md)
 is built: title to roll call. [Jobs 1 and 2](superpowers/plans/2026-12-26-jobs-one-and-two.md)
-are playable; the crew handles the other four until each is built. **The old campaign below stays working until its step 4 deletes
+and Job 3, Under the Bay, are playable; the crew handles the other three until each is built. **The old campaign below stays working until its step 4 deletes
 it; add nothing to it.**
 
 [Minigames & Campaign Restructure](superpowers/specs/2026-07-27-minigames-and-campaign-restructure-design.md)

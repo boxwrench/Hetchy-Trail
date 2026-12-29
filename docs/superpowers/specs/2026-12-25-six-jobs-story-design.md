@@ -124,8 +124,9 @@ the roll call.
 
 ## The six jobs
 
-Jobs 1 and 2 exist as tests. Their rules carry over; their numbers are a start.
-**Jobs 3-6 are directions, not finished designs.** Each gets its own throwaway
+Jobs 1, 2 and 3 are built. Job 3 (2026-12-28): stores set the spare pipes, shift
+the length of the day, pace how fast joints are made; it has no mishaps, so
+nobody is laid up by it. **Jobs 4-6 are directions, not finished designs.** Each gets its own throwaway
 test and a clip for the owner before it is built properly.
 
 | Job | What your hands do | What goes wrong | Kind of play |

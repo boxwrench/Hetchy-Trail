@@ -10,6 +10,7 @@ signal closed
 const PLAYABLE := {
 	&"supply_train": preload("res://scenes/story/jobs/supply_train/supply_train.gd"),
 	&"the_heading": preload("res://scenes/story/jobs/heading/heading.gd"),
+	&"under_the_bay": preload("res://scenes/story/jobs/under_the_bay/under_the_bay.gd"),
 }
 
 var run := StoryRun.new()

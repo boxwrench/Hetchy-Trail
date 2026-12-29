@@ -269,7 +269,7 @@ func _bay() -> void:
 		art.rect(x + 3, 614, 84, 6, PIPE_LIT)
 		art.rect(x + 80, 602, 14, 48, INK)
 	var bob := sin(art.t * 1.2) * 4.0
-	_barge(bob)
+	barge(Vector2(900, SEA + bob), sin(art.t * 1.2 + 0.6) * 0.008)
 	art.smoke(Vector2(1048, 228 + bob), Vector2(170, -90), 0.6)
 	_pipe_on_the_hook(bob)
 	art.people.man(Vector2(770, SEA - 34 + bob), 1.0, SHIRTS[1], 3)
@@ -280,9 +280,9 @@ func _bay() -> void:
 		art.ci.draw_polyline(PackedVector2Array([g + Vector2(-17, -f), g, g + Vector2(17, -f)]), INK, 3.0)
 
 
-## The derrick barge, riding on the tide.
-func _barge(bob: float) -> void:
-	art.at(Vector2(900, SEA + bob), sin(art.t * 1.2 + 0.6) * 0.008)
+## The derrick barge. at is its waterline, amidships.
+func barge(at: Vector2, tilt: float) -> void:
+	art.at(at, tilt)
 	_hull()
 	_deckhouse()
 	_winch()

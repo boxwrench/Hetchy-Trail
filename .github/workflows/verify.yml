@@ -90,6 +90,9 @@ jobs:
       - name: Job 2, The Heading
         run: godot --headless res://tools/heading_check.tscn
 
+      - name: Job 3, Under the Bay
+        run: godot --headless res://tools/bay_check.tscn
+
       - name: The records
         run: godot --headless res://tools/record_check.tscn
 

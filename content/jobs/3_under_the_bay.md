@@ -11,7 +11,7 @@ Lower a length of iron pipe through the muddy water and set it on its joint.
 
 ## Controls
 
-Not built yet: the crew will handle this one.
+A D haul the barge, W S winch up or down (tap for a hair), SPACE make the joint. Come down just clear of the last pipe, then ease left into its socket. A diver signals which way.
 
 ## Real
 

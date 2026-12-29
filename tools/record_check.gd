@@ -8,6 +8,7 @@ var failures: Array[String] = []
 
 func _ready() -> void:
 	var opened: Array[String] = []
+	var real := RecordScreen.visit
 	RecordScreen.visit = func(url: String): opened.append(url)
 	var records := RecordSheet.all()
 	_check(records.size() >= 4, "the records load")
@@ -43,6 +44,7 @@ func _ready() -> void:
 		print("RECORD FAIL: ", f)
 	if failures.is_empty():
 		print("RECORD PASS (%d checks)" % passed)
+	RecordScreen.visit = real            # a stand-in left here crashes Godot 4.7 as it quits
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 

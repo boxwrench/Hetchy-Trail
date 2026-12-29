@@ -216,6 +216,19 @@ func _work_keys(id: StringName, job: JobScreen) -> void:
 				[KEY_S, 0.9, func(): return r.aim > 410.0],
 				[KEY_SPACE, 1.5, func(): return r.drilling and r.blast_ready()],
 				[KEY_F, 0.2, func(): return r.fuse > 0.0]]
+		&"under_the_bay":
+			await get_tree().create_timer(2.0).timeout      # the first pipe swings out
+			keys = [
+				[KEY_D, 0.4, func(): return r.bv > 25.0],
+				[KEY_A, 0.8, func(): return r.bv < -25.0],
+				[KEY_S, 1.0, func(): return r.rope_v > 100.0],
+				[KEY_W, 1.0, func(): return r.rope_v < -100.0],
+				[KEY_SPACE, 0.4, func():
+					var before: float = r.joint
+					r.phase = &"seated"
+					r.x = r.bx
+					r.step(0.05, job._keys())
+					return r.joint > before]]
 	_check(not keys.is_empty(), "%s has its keys listed here" % id)
 	for k in keys:
 		_hold(k[0], true)
@@ -228,7 +241,7 @@ func _work_keys(id: StringName, job: JobScreen) -> void:
 func _run_out_the_clock(job: JobScreen) -> void:
 	if job is SupplyTrain:
 		job.rules.time = job.rules.day - 0.1
-	elif job is HeadingJob:
+	elif job is HeadingJob or job is UnderTheBay:
 		job.rules.clock = 0.1
 
 
@@ -266,6 +279,7 @@ func _mouse(main: Node) -> void:
 ## one whose ending is still to come.
 func _records(main: Node) -> void:
 	var opened: Array[String] = []
+	var real := RecordScreen.visit
 	RecordScreen.visit = func(url: String): opened.append(url)
 	await _settle()
 	await _read(main, main.get_child(0), "the title")
@@ -297,6 +311,7 @@ func _records(main: Node) -> void:
 	_check(opened.size() == 1 and opened[0].begins_with("https://"), "a click opens the document")
 	story.closed.emit()
 	await get_tree().process_frame
+	RecordScreen.visit = real            # a stand-in left here crashes Godot 4.7 as it quits
 	finished.append("records")
 
 
